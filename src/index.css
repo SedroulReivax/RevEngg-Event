@@ -49,15 +49,17 @@
 .animate-marquee-left {
   display: flex;
   width: max-content;
-  animation: nexora-marquee-left 34s linear infinite;
+  animation: nexora-marquee-left 32s linear infinite;
 }
 
 .animate-marquee-right {
   display: flex;
   width: max-content;
-  animation: nexora-marquee-right 38s linear infinite;
+  animation: nexora-marquee-right 32s linear infinite;
 }
 
+.marquee-row:hover .animate-marquee-left,
+.marquee-row:hover .animate-marquee-right,
 .marquee-pause-hover:hover .animate-marquee-left,
 .marquee-pause-hover:hover .animate-marquee-right {
   animation-play-state: paused;

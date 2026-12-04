@@ -9,13 +9,32 @@ export function ExplorePage() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const selectedBrand = searchParams.get("brand") ?? "All";
-  const selectedDept = searchParams.get("department") ?? "All";
+  const selectedCategory = searchParams.get("category") ?? "";
+  const categoryDeptMap: Record<string, string> = {
+    laptops: "Laptops",
+    headphones: "Audio",
+    accessories: "Peripherals",
+  };
+  const categoryLabelMap: Record<string, string> = {
+    smartphones: "Smartphones",
+    laptops: "Laptops",
+    headphones: "Headphones",
+    smartwatches: "Smartwatches",
+    tablets: "Tablets",
+    accessories: "Accessories",
+  };
+  const selectedDept =
+    searchParams.get("department") ?? categoryDeptMap[selectedCategory] ?? "All";
+  const activeCategoryLabel = categoryLabelMap[selectedCategory] ?? "";
   const onlyNew = searchParams.get("filter") === "new";
   const query = searchParams.get("q") ?? "";
   const sortOrder = searchParams.get("sort") ?? "featured";
 
   const updateParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(searchParams);
+    if (key === "department") {
+      next.delete("category");
+    }
     if (!value || value === "All") {
       next.delete(key);
     } else {
@@ -140,11 +159,13 @@ export function ExplorePage() {
               <span className="serif-accent font-normal">
                 {selectedBrand !== "All"
                   ? selectedBrand
-                  : selectedDept !== "All"
-                    ? selectedDept
-                    : onlyNew
-                      ? "New Arrivals"
-                      : "All Hardware"}
+                  : activeCategoryLabel
+                    ? activeCategoryLabel
+                    : selectedDept !== "All"
+                      ? selectedDept
+                      : onlyNew
+                        ? "New Arrivals"
+                        : "All Hardware"}
               </span>
             </h1>
           </div>
@@ -222,6 +243,21 @@ export function ExplorePage() {
 
           {/* Product Grid */}
           <div className="min-w-0 flex-1">
+            {activeCategoryLabel && !categoryDeptMap[selectedCategory] && (
+              <div className="mb-4 flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-600">
+                <span>
+                  <strong className="font-medium text-zinc-900">{activeCategoryLabel}</strong>{" "}
+                  catalog items are not stocked yet — showing available hardware.
+                </span>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="font-mono text-[11px] uppercase tracking-wider text-[#5B21B6] hover:underline"
+                >
+                  Clear
+                </button>
+              </div>
+            )}
             <p className="mb-4 font-mono text-xs text-zinc-500 tabular-nums">
               Showing {filteredProducts.length} of {PRODUCTS.length} verified systems &amp; parts
             </p>

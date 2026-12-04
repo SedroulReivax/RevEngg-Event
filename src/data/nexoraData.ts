@@ -51,6 +51,12 @@ export interface MetricStat {
   label: string;
 }
 
+export interface WhyNexoraStat {
+  id: string;
+  value: string;
+  description: string;
+}
+
 export interface DepartmentTile {
   id: string;
   name: string;
@@ -217,12 +223,40 @@ export const TIMED_OPTIONS: TimedOption[] = [
 ];
 
 export const MARQUEE_ITEMS: string[] = [
-  "PRECISION SILICON",
-  "NEXT-DAY DISPATCH",
-  "LAB CALIBRATED",
-  "3-YEAR HARDWARE CARE",
-  "AUTHORISED PARTNER TIER",
-  "MODULAR ARCHITECTURE",
+  "NO COST EMI ON CARDS",
+  "SHIPS IN 24 HOURS",
+  "SEALED MANUFACTURER WARRANTY",
+  "FREE EXPRESS DELIVERY OVER ₹5000",
+  "7-DAY REPLACEMENT",
+  "GENUINE SERIAL NUMBERS",
+];
+
+export const WHY_NEXORA_HEADING = "— WHY NEXORA?";
+
+export const WHY_NEXORA_STATEMENT =
+  "We carry fewer devices than a marketplace — on purpose. Every one is sourced from the brand, checked against its serial, and shipped sealed with full warranty. Less scrolling. More certainty.";
+
+export const WHY_NEXORA_STATS: WhyNexoraStat[] = [
+  {
+    id: "why-stat-1",
+    value: "24",
+    description: "Flagship devices in stock.",
+  },
+  {
+    id: "why-stat-2",
+    value: "6",
+    description: "Curated categories.",
+  },
+  {
+    id: "why-stat-3",
+    value: "24H",
+    description: "Dispatch window.",
+  },
+  {
+    id: "why-stat-4",
+    value: "7-DAY",
+    description: "Replacement guarantee.",
+  },
 ];
 
 export const SCROLL_STATEMENT_WORDS: string[] = [

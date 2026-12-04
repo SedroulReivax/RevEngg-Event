@@ -61,7 +61,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     accent: "#5B5FEF",
     accentSoft: "#93A3FF",
     accentRgb: "91, 95, 239",
-    shopHref: "/explore?department=Laptops",
+    shopHref: "/explore?category=laptops",
   },
   {
     id: "headphones",
@@ -81,7 +81,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     accent: "#EAB308",
     accentSoft: "#FDE047",
     accentRgb: "234, 179, 8",
-    shopHref: "/explore?department=Audio",
+    shopHref: "/explore?category=headphones",
   },
   {
     id: "smartwatches",
@@ -142,6 +142,6 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     accent: "#38BDF8",
     accentSoft: "#7DD3FC",
     accentRgb: "56, 189, 248",
-    shopHref: "/explore?department=Peripherals",
+    shopHref: "/explore?category=accessories",
   },
 ];
