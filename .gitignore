@@ -1,0 +1,9 @@
+GEMINI.md
+UI_Reverse_Engineering_Participant_Guide.pdf
+node_modules/
+dist/
+.env
+.env.*
+*.local
+_verify_*.png
+

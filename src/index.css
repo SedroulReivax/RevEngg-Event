@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Instrument Serif", Georgia, serif;
+
+  --color-obsidian: #07070A;
+  --color-obsidian-soft: #0F0E15;
+  --color-surface-light: #FAFAFC;
+  --color-lavender-light: #C4B5FD;
+  --color-lavender-outline: #DDD6FE;
+  --color-lavender-dark: #5B21B6;
+  --color-violet-accent: #7C3AED;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: rgba(124, 58, 237, 0.2);
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+  }
+}
+
+/* Marquee keyframes (GPU transform-only, paused under reduced motion) */
+@keyframes nexora-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes nexora-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: nexora-marquee-left 34s linear infinite;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: nexora-marquee-right 38s linear infinite;
+}
+
+.marquee-pause-hover:hover .animate-marquee-left,
+.marquee-pause-hover:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+/* Hollowed-out text for Authorised Partners marquee */
+.partner-outline-text {
+  -webkit-text-stroke: 1.25px rgba(24, 24, 32, 0.28);
+  color: transparent;
+  transition: -webkit-text-stroke-color 220ms ease, color 220ms ease, transform 220ms ease;
+}
+
+.partner-outline-btn:hover .partner-outline-text,
+.partner-outline-btn:focus-visible .partner-outline-text {
+  -webkit-text-stroke: 1.25px #5B21B6;
+  color: rgba(91, 33, 182, 0.08);
+}
+
+/* Eyebrow section headings: tiny all-caps Fira Code in dark lavender */
+.eyebrow-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5B21B6;
+}
+
+.eyebrow-code-dark {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #C4B5FD;
+}
+
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: #6D28D9;
+}
+
+.serif-accent-light {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: #C4B5FD;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
+}
