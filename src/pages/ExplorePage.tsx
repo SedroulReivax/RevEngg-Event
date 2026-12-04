@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal, Star, X } from "lucide-react";
 import {
   CATALOG_BRANDS,
   CATALOG_CATEGORIES,
-  CATALOG_PRODUCTS,
+  EXPLORE_PRODUCTS,
   formatINR,
   type CatalogProduct,
 } from "../data/nexoraData";
@@ -72,11 +72,11 @@ export function ExplorePage() {
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const hasCatalogBrand = CATALOG_PRODUCTS.some(
+  const hasCatalogBrand = EXPLORE_PRODUCTS.some(
     (p) => p.brand.toLowerCase() === paramBrand.toLowerCase(),
   );
   const initialBrand = hasCatalogBrand
-    ? CATALOG_PRODUCTS.find((p) => p.brand.toLowerCase() === paramBrand.toLowerCase())!.brand
+    ? EXPLORE_PRODUCTS.find((p) => p.brand.toLowerCase() === paramBrand.toLowerCase())!.brand
     : "All Brands";
 
   const [draftFilters, setDraftFilters] = useState<FilterState>(() => ({
@@ -101,7 +101,7 @@ export function ExplorePage() {
   useEffect(() => {
     const nextCategory =
       CATEGORY_SLUG_MAP[paramCategory.toLowerCase()] ?? "All Categories";
-    const matchedBrand = CATALOG_PRODUCTS.find(
+    const matchedBrand = EXPLORE_PRODUCTS.find(
       (p) => p.brand.toLowerCase() === paramBrand.toLowerCase(),
     )?.brand;
     const nextBrand = matchedBrand ?? "All Brands";
@@ -193,10 +193,10 @@ export function ExplorePage() {
     const useInitialFive = isInitialLandingView && !q;
 
     const baseDataset: CatalogProduct[] = useInitialFive
-      ? CATALOG_PRODUCTS.filter((p) => p.initialNewInOrder != null).sort(
+      ? EXPLORE_PRODUCTS.filter((p) => p.initialNewInOrder != null).sort(
           (a, b) => (a.initialNewInOrder ?? 99) - (b.initialNewInOrder ?? 99),
         )
-      : [...CATALOG_PRODUCTS].sort((a, b) =>
+      : [...EXPLORE_PRODUCTS].sort((a, b) =>
           a.pageGroup !== b.pageGroup
             ? a.pageGroup - b.pageGroup
             : a.pageOrder - b.pageOrder,
@@ -211,7 +211,7 @@ export function ExplorePage() {
 
     const matching = baseDataset.filter((product) => {
       if (q) {
-        const hay = `${product.name} ${product.brand}`.toLowerCase();
+        const hay = `${product.name} ${product.brand} ${product.searchAlias ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
 

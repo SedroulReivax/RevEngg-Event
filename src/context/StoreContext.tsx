@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import {
-  CATALOG_PRODUCTS,
+  EXPLORE_PRODUCTS,
   PRODUCTS,
   type CatalogProduct,
   type HardwareVisualKind,
@@ -180,7 +180,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         openSignIn("Sign in to save hardware to your wishlist.");
         return;
       }
-      const catalogHit = CATALOG_PRODUCTS.find((p) => p.id === productId);
+      const catalogHit = EXPLORE_PRODUCTS.find((p) => p.id === productId);
       const legacyHit = PRODUCTS.find((p) => p.id === productId);
       const productName = catalogHit?.name ?? legacyHit?.name ?? "item";
 

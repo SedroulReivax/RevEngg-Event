@@ -16,7 +16,6 @@ export interface Product {
   badge?: string;
   isNew?: boolean;
   isEditPick?: boolean;
-  isSpotlight?: boolean;
   rating: number;
   specs: string[];
   description: string;
@@ -65,15 +64,6 @@ export interface DepartmentTile {
   featured?: boolean;
   visual: HardwareVisualKind;
   filterKey: string;
-}
-
-export interface SpotlightItem {
-  id: string;
-  code: string;
-  name: string;
-  spec: string;
-  price: number;
-  visual: HardwareVisualKind;
 }
 
 export interface PillarCard {
@@ -352,7 +342,6 @@ export const PRODUCTS: Product[] = [
     badge: "Launch Pick",
     isNew: true,
     isEditPick: true,
-    isSpotlight: true,
     rating: 4.9,
     specs: ["Ryzen 9 9950X", "64GB DDR5-6400", "2TB PCIe 5.0 NVMe"],
     description:
@@ -369,7 +358,6 @@ export const PRODUCTS: Product[] = [
     badge: "New In",
     isNew: true,
     isEditPick: true,
-    isSpotlight: true,
     rating: 4.9,
     specs: ["32GB GDDR7", "PCIe 5.0 x16", "Dual Flow-Through"],
     description:
@@ -387,7 +375,6 @@ export const PRODUCTS: Product[] = [
     badge: "Editor Choice",
     isNew: true,
     isEditPick: true,
-    isSpotlight: true,
     rating: 4.8,
     specs: ["6016×3384 OLED", "240Hz Adaptive", "96W TB5 Dock"],
     description:
@@ -403,7 +390,6 @@ export const PRODUCTS: Product[] = [
     price: 280,
     isNew: true,
     isEditPick: true,
-    isSpotlight: true,
     rating: 4.8,
     specs: ["0.1mm Rapid Trigger", "8000Hz USB-C", "Brass Weight"],
     description:
@@ -419,7 +405,6 @@ export const PRODUCTS: Product[] = [
     price: 640,
     isNew: false,
     isEditPick: false,
-    isSpotlight: true,
     rating: 4.9,
     specs: ["106mm Planar", "4.4mm Balanced", "310g Magnesium"],
     description:
@@ -437,7 +422,6 @@ export const PRODUCTS: Product[] = [
     badge: "Deal",
     isNew: true,
     isEditPick: false,
-    isSpotlight: true,
     rating: 4.7,
     specs: ["Ryzen AI Max+", "64GB Unified", "120Hz OLED"],
     description:
@@ -644,6 +628,7 @@ export interface CatalogProduct {
   id: string;
   brand: string;
   name: string;
+  searchAlias?: string;
   category: CatalogCategory;
   image: string;
   imageAlt: string;
@@ -653,6 +638,7 @@ export interface CatalogProduct {
   imageFit?: "contain" | "cover";
   price?: number;
   originalPrice?: number;
+  offerLabel?: string;
   rating?: number;
   reviewCount?: number;
   isNew?: boolean;
@@ -660,6 +646,14 @@ export interface CatalogProduct {
   pageOrder: number;
   initialNewInOrder?: number;
   popularityScore: number;
+  spotlight?: {
+    order: number;
+    image: string;
+    imagePosition?: string;
+    displayName?: string;
+    price?: number;
+    specs: [string, string, string];
+  };
 }
 
 export function formatINR(value: number): string {
@@ -670,7 +664,7 @@ export function formatINR(value: number): string {
   }).format(value);
 }
 
-/** Single shared source of truth for the 24-product Explore Catalog (Page 1: 1–12, Page 2: 13–24). */
+/** Base assortment for the storefront's existing merchandising sections. */
 export const CATALOG_PRODUCTS: CatalogProduct[] = [
   // Page 1 — 12 products
   {
@@ -861,6 +855,13 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/ipad-pro-m4.png",
     imageAlt: "Apple iPad Pro M4",
     imageFit: "contain",
+    spotlight: {
+      order: 3,
+      displayName: "iPad Pro 13-inch (M4)",
+      price: 109900,
+      image: "/images/spotlight/ipad-pro-m4.webp",
+      specs: ["Apple M4", "13-inch Ultra Retina XDR OLED", "256GB / 512GB / 1TB / 2TB"],
+    },
     pageGroup: 2,
     pageOrder: 2,
     popularityScore: 93,
@@ -886,6 +887,12 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/apple-watch-series-10.png",
     imageAlt: "Apple Watch Series 10",
     imageFit: "contain",
+    spotlight: {
+      order: 6,
+      price: 45900,
+      image: "/images/spotlight/apple-watch-series-10.webp",
+      specs: ["46mm GPS + Cellular · LTPO3 OLED Retina", "Apple S10", "Up to 18 hours"],
+    },
     pageGroup: 2,
     pageOrder: 4,
     popularityScore: 92,
@@ -921,6 +928,12 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     category: "Headphones",
     image: "/images/products/sony-wh-1000xm6.png",
     imageAlt: "Sony WH-1000XM6 wireless noise-canceling headphones",
+    spotlight: {
+      order: 5,
+      price: 29990,
+      image: "/images/spotlight/sony-wh-1000xm6.webp",
+      specs: ["30mm driver", "4Hz – 40,000Hz (wired)", "Up to 30 hours ANC on"],
+    },
     imageFit: "contain",
     pageGroup: 2,
     pageOrder: 7,
@@ -945,6 +958,12 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     category: "Laptops",
     image: "/images/products/macbook-pro-16-m4.png",
     imageAlt: "Apple MacBook Pro 16-inch M4 Max",
+    spotlight: {
+      order: 2,
+      price: 299900,
+      image: "/images/spotlight/macbook-pro-m4-max.webp",
+      specs: ["Apple M4 Max", "16.2-inch Liquid Retina XDR", "36GB / 48GB / 64GB"],
+    },
     imageFit: "contain",
     pageGroup: 2,
     pageOrder: 9,
@@ -992,6 +1011,12 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     hoverImageAlt: "Apple iPhone 16 Pro Max angled multi-finish profile",
     imageFit: "contain",
     price: 134900,
+    spotlight: {
+      order: 1,
+      image: "/images/spotlight/iphone-16-pro-max.webp",
+      displayName: "iPhone 16 Pro Max",
+      specs: ["Apple A18 Pro", "6.9-inch Super Retina XDR OLED 120Hz", "8GB"],
+    },
     originalPrice: 149900,
     rating: 4.9,
     reviewCount: 42,
@@ -1001,4 +1026,37 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     popularityScore: 98,
   },
 ];
+
+// The X95K is an additional Spotlight SKU. Keep the existing A95K in the catalogue.
+const spotlightTelevision: CatalogProduct = {
+  id: "sony-bravia-xr-65x95k",
+  brand: "Sony",
+  name: "Sony 65-inch BRAVIA XR X95K Mini LED",
+  category: "Accessories",
+  image: "/images/spotlight/sony-x95k.webp",
+  imageAlt: "Sony 65-inch BRAVIA XR X95K Mini LED television",
+  imageFit: "cover",
+  price: 299900,
+  pageGroup: 2,
+  pageOrder: 13,
+  popularityScore: 0,
+  spotlight: {
+    order: 4,
+    image: "/images/spotlight/sony-x95k.webp",
+    imagePosition: "5% center",
+    specs: ["Mini LED", "4K HDR 120Hz", "Cognitive Processor XR"],
+  },
+};
+
+export const EXPLORE_PRODUCTS = [...CATALOG_PRODUCTS, spotlightTelevision].map((product) => {
+  const feature = product.spotlight;
+  if (!feature) return product;
+  return {
+    ...product,
+    name: feature.displayName ?? product.name,
+    searchAlias: feature.displayName ? product.name : undefined,
+    price: feature.price ?? product.price,
+    offerLabel: feature.price != null ? undefined : product.offerLabel,
+  };
+});
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart, Lock, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { CATALOG_PRODUCTS, PRODUCTS, formatINR } from "../data/nexoraData";
+import { EXPLORE_PRODUCTS, PRODUCTS, formatINR } from "../data/nexoraData";
 import { HardwareVisual } from "./HardwareVisual";
 
 export function GlobalOverlays() {
@@ -351,7 +351,7 @@ function WishlistDrawer() {
 
   if (!isWishlistOpen) return null;
 
-  const savedCatalog = CATALOG_PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const savedCatalog = EXPLORE_PRODUCTS.filter((p) => wishlistIds.includes(p.id));
   const savedLegacy = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
   const savedProducts = [
     ...savedCatalog.map((p) => ({ item: p, isCatalog: true })),
