@@ -4,6 +4,7 @@ import { StoreProvider } from "./context/StoreContext";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { GlobalOverlays } from "./components/Overlays";
+import { PointerCursor } from "./components/PointerCursor";
 import { HomePage } from "./pages/HomePage";
 
 const ExplorePage = lazy(() =>
@@ -48,6 +49,7 @@ export function App() {
         </Suspense>
         <Footer />
         <GlobalOverlays />
+        <PointerCursor />
       </StoreProvider>
     </BrowserRouter>
   );
