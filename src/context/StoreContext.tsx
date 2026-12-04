@@ -8,6 +8,7 @@ import {
 } from "../data/nexoraData";
 
 export interface StoreItem {
+  components?: { slot: string; id: string; name: string }[];
   id: string;
   name: string;
   brand: string;
@@ -63,6 +64,7 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 function toStoreItem(product: Product | CatalogProduct | StoreItem): StoreItem {
+  if ("components" in product && product.components) return { ...product };
   if ("image" in product && product.image) {
     return {
       id: product.id,

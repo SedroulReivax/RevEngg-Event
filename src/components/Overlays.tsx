@@ -264,6 +264,10 @@ function CartDrawer() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-zinc-950">{product.name}</p>
+                    {product.components && <details className="text-xs text-zinc-600">
+                      <summary className="cursor-pointer">View components</summary>
+                      <ul>{product.components.map(part => <li key={part.slot}>{part.slot} · {part.name}</li>)}</ul>
+                    </details>}
                     <p className="font-mono text-xs text-zinc-500 tabular-nums">
                       {product.price != null
                         ? product.isCatalog
