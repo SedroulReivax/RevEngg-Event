@@ -1,4 +1,4 @@
-import { HeroTiltCarousel } from "../components/home/HeroTiltCarousel";
+import { CategoryShowcase } from "../components/home/CategoryShowcase";
 import { TimedOptionsMarquee } from "../components/home/TimedOptionsMarquee";
 import { ScrollStatementAndStats } from "../components/home/ScrollStatementAndStats";
 import { DepartmentsAndEdit } from "../components/home/DepartmentsAndEdit";
@@ -9,11 +9,13 @@ import { TheDropSection } from "../components/home/TheDropSection";
 export function HomePage() {
   return (
     <main>
-      {/* 1. Dark Theme: 6-Image Dynamic Tilt Carousel */}
-      <HeroTiltCarousel />
+      {/* 1. Dark Theme: Interactive 3D Cylindrical 6-Category Showcase */}
+      <CategoryShowcase />
 
       {/* 2. Light Theme: 6 Timed Options + Dual Marquees */}
-      <TimedOptionsMarquee />
+      <div id="explore-catalog">
+        <TimedOptionsMarquee />
+      </div>
 
       {/* 3. Light Theme: Bidirectional Scroll-Opacity Text + 4 Count-Up Stats */}
       <ScrollStatementAndStats />

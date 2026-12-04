@@ -112,7 +112,24 @@
     scroll-behavior: auto;
   }
   .animate-marquee-left,
-  .animate-marquee-right {
+  .animate-marquee-right,
+  .showcase-glare-sweep {
     animation: none;
   }
+}
+
+@keyframes showcase-glare-sweep {
+  0% {
+    transform: translate3d(-140%, -18%, 0) rotate(22deg);
+  }
+  55% {
+    transform: translate3d(165%, 18%, 0) rotate(22deg);
+  }
+  100% {
+    transform: translate3d(165%, 18%, 0) rotate(22deg);
+  }
+}
+
+.showcase-glare-sweep {
+  animation: showcase-glare-sweep 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
