@@ -5,8 +5,8 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { EXPLORE_PRODUCTS, formatINR } from "../../data/nexoraData";
 import "./SpotlightHorizontal.css";
 
-const spotlightProducts = EXPLORE_PRODUCTS.flatMap(({ spotlight, price, ...product }) =>
-  spotlight && price != null ? [{ ...product, ...spotlight, price }] : [],
+const spotlightProducts = EXPLORE_PRODUCTS.flatMap(({ spotlight, ...product }) =>
+  spotlight ? [{ ...product, ...spotlight }] : [],
 ).sort((a, b) => a.order - b.order);
 
 export function SpotlightHorizontal() {

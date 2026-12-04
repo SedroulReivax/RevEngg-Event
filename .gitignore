@@ -1,9 +1,30 @@
-GEMINI.md
-UI_Reverse_Engineering_Participant_Guide.pdf
-node_modules/
-dist/
+# Dependencies and generated output
+/node_modules/
+/dist/
+/.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Hosting and local environment
+/.vercel/
 .env
 .env.*
+!.env.example
 *.local
+
+# Test output and local screenshots
+/coverage/
+/playwright-report/
+/test-results/
 _verify_*.png
 
+# Event materials kept on the local machine
+/GEMINI.md
+/UI_Reverse_Engineering_Participant_Guide.pdf
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+~$*.docx

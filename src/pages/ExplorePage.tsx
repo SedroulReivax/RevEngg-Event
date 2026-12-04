@@ -499,6 +499,7 @@ export function ExplorePage() {
             <p className="mt-2 font-sans text-xs font-normal tracking-[0.06em] text-zinc-500 uppercase tabular-nums">
               SHOWING {visibleProducts.length} OF {totalMatching} PREMIUM ELECTRONICS
             </p>
+            <p className="mt-1 text-xs text-zinc-500">Demo storefront pricing in INR.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

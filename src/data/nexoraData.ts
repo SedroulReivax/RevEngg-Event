@@ -576,7 +576,7 @@ export interface CatalogProduct {
   hoverImageAlt?: string;
   imageBg?: string;
   imageFit?: "contain" | "cover";
-  price?: number;
+  price: number;
   originalPrice?: number;
   offerLabel?: string;
   rating?: number;
@@ -591,7 +591,6 @@ export interface CatalogProduct {
     image: string;
     imagePosition?: string;
     displayName?: string;
-    price?: number;
     specs: [string, string, string];
   };
 }
@@ -622,6 +621,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/ps5-dualsense.jpg",
     imageAlt: "Sony PlayStation 5 DualSense Wireless Controller",
     imageFit: "cover",
+    price: 5990,
     pageGroup: 1,
     pageOrder: 1,
     popularityScore: 86,
@@ -649,6 +649,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/airtag-4pack.png",
     imageAlt: "Apple AirTag tracker",
     imageFit: "contain",
+    price: 10900,
     pageGroup: 1,
     pageOrder: 3,
     popularityScore: 84,
@@ -679,6 +680,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/samsung-970-evo-plus.png",
     imageAlt: "Samsung 970 EVO Plus NVMe M.2 SSD",
     imageFit: "contain",
+    price: 12990,
     pageGroup: 1,
     pageOrder: 5,
     popularityScore: 82,
@@ -691,6 +693,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/dell-ultrasharp-32.png",
     imageAlt: "Dell UltraSharp 32-inch 4K monitor",
     imageFit: "contain",
+    price: 84990,
     pageGroup: 1,
     pageOrder: 6,
     popularityScore: 80,
@@ -704,6 +707,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "Sony 65-inch Bravia XR A95K QD-OLED television",
     imageBg: "#FFFFFF",
     imageFit: "contain",
+    price: 249900,
     pageGroup: 1,
     pageOrder: 7,
     popularityScore: 85,
@@ -773,6 +777,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/samsung-65w-charger.png",
     imageAlt: "Samsung 65W Power Adapter Trio USB-C Charger",
     imageFit: "contain",
+    price: 4499,
     pageGroup: 1,
     pageOrder: 11,
     popularityScore: 76,
@@ -786,6 +791,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "Apple MagSafe Charger 15W",
     imageBg: "#FFFFFF",
     imageFit: "contain",
+    price: 4500,
     pageGroup: 1,
     pageOrder: 12,
     popularityScore: 81,
@@ -801,6 +807,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "Samsung Galaxy Tab S10 Ultra",
     imageBg: "#000000",
     imageFit: "cover",
+    price: 108999,
     pageGroup: 2,
     pageOrder: 1,
     popularityScore: 87,
@@ -835,6 +842,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "Samsung Galaxy Watch 7",
     imageBg: "#FFFFFF",
     imageFit: "contain",
+    price: 29999,
     pageGroup: 2,
     pageOrder: 3,
     popularityScore: 83,
@@ -884,6 +892,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/airpods-pro-2.png",
     imageAlt: "Apple AirPods Pro 2nd Generation in charging case",
     imageFit: "contain",
+    price: 24900,
     pageGroup: 2,
     pageOrder: 6,
     popularityScore: 96,
@@ -897,11 +906,11 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "Sony WH-1000XM6 wireless noise-canceling headphones",
     spotlight: {
       order: 5,
-      price: 29990,
       image: "/images/spotlight/sony-wh-1000xm6.webp",
       specs: ["30mm driver", "4Hz – 40,000Hz (wired)", "Up to 30 hours ANC on"],
     },
     imageFit: "contain",
+    price: 29990,
     pageGroup: 2,
     pageOrder: 7,
     popularityScore: 90,
@@ -914,6 +923,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/dell-xps-15.png",
     imageAlt: "Dell XPS 15 laptop",
     imageFit: "contain",
+    price: 179990,
     pageGroup: 2,
     pageOrder: 8,
     popularityScore: 85,
@@ -927,11 +937,11 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "Apple MacBook Pro 16-inch M4 Max",
     spotlight: {
       order: 2,
-      price: 299900,
       image: "/images/spotlight/macbook-pro-m4-max.webp",
       specs: ["Apple M4 Max", "16.2-inch Liquid Retina XDR", "36GB / 48GB / 64GB"],
     },
     imageFit: "contain",
+    price: 299900,
     pageGroup: 2,
     pageOrder: 9,
     popularityScore: 97,
@@ -963,6 +973,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "Samsung Galaxy S25 Ultra Titanium Silverblue with S Pen",
     imageBg: "#09090B",
     imageFit: "cover",
+    price: 129999,
     pageGroup: 2,
     pageOrder: 11,
     popularityScore: 96,
@@ -1022,8 +1033,6 @@ export const EXPLORE_PRODUCTS = [...CATALOG_PRODUCTS, spotlightTelevision].map((
     ...product,
     name: feature.displayName ?? product.name,
     searchAlias: feature.displayName ? product.name : product.searchAlias,
-    price: feature.price ?? product.price,
-    offerLabel: feature.price != null ? undefined : product.offerLabel,
   };
 });
 
