@@ -1,8 +1,26 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { PRODUCTS, type Product } from "../data/nexoraData";
+import {
+  CATALOG_PRODUCTS,
+  PRODUCTS,
+  type CatalogProduct,
+  type HardwareVisualKind,
+  type Product,
+} from "../data/nexoraData";
+
+export interface StoreItem {
+  id: string;
+  name: string;
+  brand: string;
+  price?: number;
+  originalPrice?: number;
+  image?: string;
+  imageBg?: string;
+  visual?: HardwareVisualKind;
+  isCatalog?: boolean;
+}
 
 export interface CartItem {
-  product: Product;
+  product: StoreItem;
   quantity: number;
 }
 
@@ -23,7 +41,7 @@ interface StoreContextValue {
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
-  addToCart: (product: Product, qty?: number) => void;
+  addToCart: (product: Product | CatalogProduct | StoreItem, qty?: number) => void;
   updateQty: (productId: string, delta: number) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
@@ -43,6 +61,30 @@ interface StoreContextValue {
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
+
+function toStoreItem(product: Product | CatalogProduct | StoreItem): StoreItem {
+  if ("image" in product && product.image) {
+    return {
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      price: product.price,
+      originalPrice: product.originalPrice,
+      image: product.image,
+      imageBg: product.imageBg,
+      isCatalog: true,
+    };
+  }
+  return {
+    id: product.id,
+    name: product.name,
+    brand: product.brand,
+    price: product.price,
+    originalPrice: product.originalPrice,
+    visual: "visual" in product ? product.visual : undefined,
+    isCatalog: "isCatalog" in product ? product.isCatalog : false,
+  };
+}
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserSession | null>(null);
@@ -92,7 +134,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [showToast]);
 
   const addToCart = useCallback(
-    (product: Product, qty = 1) => {
+    (rawProduct: Product | CatalogProduct | StoreItem, qty = 1) => {
+      const product = toStoreItem(rawProduct);
       setCart((prev) => {
         const existing = prev.find((item) => item.product.id === product.id);
         if (existing) {
@@ -135,14 +178,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         openSignIn("Sign in to save hardware to your wishlist.");
         return;
       }
-      const product = PRODUCTS.find((p) => p.id === productId);
+      const catalogHit = CATALOG_PRODUCTS.find((p) => p.id === productId);
+      const legacyHit = PRODUCTS.find((p) => p.id === productId);
+      const productName = catalogHit?.name ?? legacyHit?.name ?? "item";
+
       setWishlistIds((prev) => {
         const exists = prev.includes(productId);
         if (exists) {
-          showToast(`Removed ${product?.name ?? "item"} from wishlist`);
+          showToast(`Removed ${productName} from wishlist`);
           return prev.filter((id) => id !== productId);
         }
-        showToast(`Saved ${product?.name ?? "item"} to wishlist`);
+        showToast(`Saved ${productName} to wishlist`);
         return [...prev, productId];
       });
     },
@@ -172,7 +218,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const cartSubtotal = useMemo(
-    () => cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
+    () =>
+      cart.reduce(
+        (sum, item) => sum + (item.product.price ?? 0) * item.quantity,
+        0,
+      ),
     [cart],
   );
 

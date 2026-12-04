@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart, Lock, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { PRODUCTS } from "../data/nexoraData";
+import { CATALOG_PRODUCTS, PRODUCTS, formatINR } from "../data/nexoraData";
 import { HardwareVisual } from "./HardwareVisual";
 
 export function GlobalOverlays() {
@@ -151,13 +151,38 @@ function CartDrawer() {
     isCartOpen,
     closeCart,
     cart,
-    cartSubtotal,
     updateQty,
     removeFromCart,
     clearCart,
     showToast,
   } = useStore();
   const navigate = useNavigate();
+
+  const inrTotal = cart.reduce(
+    (sum, i) =>
+      i.product.isCatalog && i.product.price != null
+        ? sum + i.product.price * i.quantity
+        : sum,
+    0,
+  );
+  const usdTotal = cart.reduce(
+    (sum, i) =>
+      !i.product.isCatalog && i.product.price != null
+        ? sum + i.product.price * i.quantity
+        : sum,
+    0,
+  );
+  const hasPriced = cart.some((i) => i.product.price != null);
+  const hasUnpriced = cart.some((i) => i.product.price == null);
+
+  const subtotalLabel = !hasPriced
+    ? "Price TBD"
+    : [
+        inrTotal > 0 ? formatINR(inrTotal) : null,
+        usdTotal > 0 ? `$${usdTotal.toLocaleString()}` : null,
+      ]
+        .filter(Boolean)
+        .join(" + ") + (hasUnpriced ? " + TBD" : "");
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -219,13 +244,32 @@ function CartDrawer() {
                   key={product.id}
                   className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-3"
                 >
-                  <div className="h-16 w-20 shrink-0 rounded-xl bg-[#F3F2FA]">
-                    <HardwareVisual kind={product.visual} theme="light" className="h-full w-full" />
+                  <div
+                    className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl"
+                    style={{ backgroundColor: product.imageBg ?? "#F3F2FA" }}
+                  >
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="h-full w-full object-contain p-1.5"
+                      />
+                    ) : (
+                      <HardwareVisual
+                        kind={product.visual ?? "workstation"}
+                        theme="light"
+                        className="h-full w-full"
+                      />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-zinc-950">{product.name}</p>
                     <p className="font-mono text-xs text-zinc-500 tabular-nums">
-                      ${product.price.toLocaleString()}
+                      {product.price != null
+                        ? product.isCatalog
+                          ? formatINR(product.price)
+                          : `$${product.price.toLocaleString()}`
+                        : "Price TBD"}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
                       <button
@@ -268,7 +312,7 @@ function CartDrawer() {
             <div className="flex items-center justify-between text-sm">
               <span className="text-zinc-600">Subtotal</span>
               <span className="font-mono text-base font-semibold tabular-nums">
-                ${cartSubtotal.toLocaleString()}
+                {subtotalLabel}
               </span>
             </div>
             <button
@@ -303,7 +347,12 @@ function WishlistDrawer() {
 
   if (!isWishlistOpen) return null;
 
-  const savedProducts = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const savedCatalog = CATALOG_PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const savedLegacy = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const savedProducts = [
+    ...savedCatalog.map((p) => ({ item: p, isCatalog: true })),
+    ...savedLegacy.map((p) => ({ item: p, isCatalog: false })),
+  ];
 
   return (
     <div
@@ -339,16 +388,45 @@ function WishlistDrawer() {
             </p>
           ) : (
             <ul className="space-y-3">
-              {savedProducts.map((product) => (
+              {savedProducts.map(({ item: product, isCatalog }) => (
                 <li
                   key={product.id}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{product.name}</p>
-                    <p className="font-mono text-xs text-zinc-500 tabular-nums">
-                      ${product.price.toLocaleString()}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-100"
+                      style={{
+                        backgroundColor:
+                          isCatalog && "imageBg" in product && product.imageBg
+                            ? product.imageBg
+                            : "#FFFFFF",
+                      }}
+                    >
+                      {"image" in product && product.image ? (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="h-full w-full object-contain p-1"
+                        />
+                      ) : (
+                        <HardwareVisual
+                          kind={"visual" in product ? product.visual : "workstation"}
+                          theme="light"
+                          className="h-full w-full"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{product.name}</p>
+                      <p className="font-mono text-xs text-zinc-500 tabular-nums">
+                        {product.price != null
+                          ? isCatalog
+                            ? formatINR(product.price)
+                            : `$${product.price.toLocaleString()}`
+                          : "Price TBD"}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
