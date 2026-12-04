@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { NexoraLogo } from "./NexoraLogo";
+import { ShopMegaMenu } from "./ShopMegaMenu";
 import { useStore } from "../context/StoreContext";
-import { ACTIVE_OFFERS } from "../data/nexoraData";
+import { SHOWCASE_CATEGORIES, type ShowcaseCategory } from "../data/categoriesData";
 
 export function Navbar() {
   const { pathname, search } = useLocation();
@@ -23,14 +24,41 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileShopExpanded, setMobileShopExpanded] = useState(false);
+  const [shopMenuOpen, setShopMenuOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<ShowcaseCategory>(SHOWCASE_CATEGORIES[0]);
   const lastScrollY = useRef(0);
+  const desktopSearchRef = useRef<HTMLInputElement>(null);
+  const mobileSearchRef = useRef<HTMLInputElement>(null);
+  const shopCloseTimerRef = useRef<number | null>(null);
+
+  const cancelShopClose = () => {
+    if (shopCloseTimerRef.current !== null) {
+      window.clearTimeout(shopCloseTimerRef.current);
+      shopCloseTimerRef.current = null;
+    }
+  };
+
+  const openShopMenu = () => {
+    cancelShopClose();
+    setShopMenuOpen(true);
+  };
+
+  const scheduleShopClose = () => {
+    cancelShopClose();
+    shopCloseTimerRef.current = window.setTimeout(() => {
+      setShopMenuOpen(false);
+    }, 110);
+  };
+
+  useEffect(() => () => cancelShopClose(), []);
 
   useEffect(() => {
     const onScroll = () => {
       const currentY = window.scrollY;
       setScrolled(currentY > 18);
 
-      if (currentY < 48 || mobileOpen) {
+      if (currentY < 48 || mobileOpen || shopMenuOpen) {
         setVisible(true);
       } else if (currentY > lastScrollY.current + 6) {
         setVisible(false);
@@ -42,11 +70,53 @@ export function Navbar() {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [mobileOpen]);
+  }, [mobileOpen, shopMenuOpen]);
 
   useEffect(() => {
     setMobileOpen(false);
+    setMobileShopExpanded(false);
+    setShopMenuOpen(false);
   }, [pathname, search]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShopMenuOpen(false);
+        setMobileOpen(false);
+        return;
+      }
+
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tag = activeEl?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        activeEl?.isContentEditable
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      setVisible(true);
+
+      const desktopInput = desktopSearchRef.current;
+      if (desktopInput && desktopInput.offsetParent !== null) {
+        desktopInput.focus();
+        return;
+      }
+
+      setMobileOpen(true);
+      window.requestAnimationFrame(() => {
+        mobileSearchRef.current?.focus();
+      });
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,74 +138,90 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { label: "Home", to: "/" },
-    { label: "Shop", to: "/explore" },
     { label: "New In", to: "/explore?filter=new" },
     { label: "PC Builder", to: "/pc-builder" },
-    { label: "Offers", to: "/offers", badge: ACTIVE_OFFERS.length },
+    { label: "Offers", to: "/offers" },
   ];
 
   return (
     <header
-      className={`fixed top-0 right-0 left-0 z-50 transition-transform duration-300 ease-out ${
+      className={`fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-xl transition-all duration-300 ease-out ${
         visible ? "translate-y-0" : "-translate-y-full"
+      } ${
+        scrolled
+          ? "border-zinc-200/90 bg-white shadow-[0_6px_28px_rgba(9,9,11,0.08)]"
+          : "border-zinc-200/80 bg-white/[0.98]"
       }`}
     >
-      <div
-        className={`mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 transition-colors duration-200 ${
-          scrolled
-            ? "bg-[#09090D]/84 backdrop-blur-xl border-b border-[#C4B5FD]/15 shadow-[0_8px_32px_rgba(0,0,0,0.28)]"
-            : "bg-[#09090D]/76 backdrop-blur-xl border-b border-white/10"
-        }`}
-      >
-        {/* Left: Logo + Nav Links */}
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 text-[#09090B] sm:px-6 lg:px-10">
+        {/* Left: Logo (homepage navigation) + Nav Links */}
         <div className="flex items-center gap-6 lg:gap-8">
           <Link
             to="/"
             aria-label="nexora home"
-            className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
           >
-            <NexoraLogo variant="on-dark" size="sm" showWordmark />
+            <NexoraLogo variant="on-light" size="sm" showWordmark />
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
-            {navLinks.map((item) => {
-              const isNewFilter = search.includes("filter=new");
-              const isActive =
-                item.to === "/"
-                  ? pathname === "/"
-                  : item.to === "/explore?filter=new"
-                    ? pathname === "/explore" && isNewFilter
-                    : item.to === "/explore"
-                      ? pathname === "/explore" && !isNewFilter
-                      : pathname === item.to;
-              return (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] ${
-                    isActive
-                      ? "bg-white/12 text-white"
-                      : "text-zinc-300 hover:bg-white/8 hover:text-white"
+            {/* Shop with hover mega-menu */}
+            <div
+              className="relative"
+              onMouseEnter={openShopMenu}
+              onMouseLeave={scheduleShopClose}
+            >
+              <Link
+                to="/explore"
+                aria-expanded={shopMenuOpen}
+                onClick={() => setShopMenuOpen(false)}
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-3 py-1.5 text-[13px] font-medium text-zinc-700 transition-colors hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
+              >
+                <span>Shop</span>
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className={`transition-transform duration-200 ${
+                    shopMenuOpen ? "rotate-180" : ""
                   }`}
+                />
+              </Link>
+
+              {shopMenuOpen ? (
+                <div
+                  onMouseEnter={openShopMenu}
+                  onMouseLeave={scheduleShopClose}
+                  className="fixed top-16 left-0 right-0 z-50 px-4 pt-3 sm:px-6 lg:px-10"
                 >
-                  <span>{item.label}</span>
-                  {item.badge ? (
-                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#6D28D9] px-1 font-mono text-[10px] font-semibold text-white tabular-nums">
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </Link>
-              );
-            })}
+                  <div className="mx-auto max-w-[1400px]">
+                    <ShopMegaMenu
+                      open={shopMenuOpen}
+                      activeCategory={activeCategory}
+                      onSelectCategory={setActiveCategory}
+                      onClose={() => setShopMenuOpen(false)}
+                    />
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {navLinks.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="inline-flex shrink-0 items-center whitespace-nowrap px-3 py-1.5 text-[13px] font-medium text-zinc-700 transition-colors hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
         </div>
 
-        {/* Center/Right: Search + Wishlist + Cart + Sign In */}
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+        {/* Center/Right: Search (borderless + /) + Wishlist + Cart + Sign In */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <form onSubmit={handleSearchSubmit} className="relative hidden lg:block">
             <label htmlFor="nexora-nav-search" className="sr-only">
-              Search hardware
+              Search devices, brands...
             </label>
             <Search
               size={15}
@@ -143,24 +229,32 @@ export function Navbar() {
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"
             />
             <input
+              ref={desktopSearchRef}
               id="nexora-nav-search"
-              type="search"
+              type="text"
+              role="searchbox"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search GPUs, OLEDs, rigs…"
-              className="h-9 w-48 xl:w-56 rounded-full border border-white/15 bg-white/8 pl-9 pr-3 text-[13px] text-white placeholder:text-zinc-400 transition-colors focus:border-[#C4B5FD]/70 focus:bg-white/12 focus:outline-none"
+              placeholder="Search devices, brands..."
+              className="h-9 w-52 xl:w-60 rounded-full bg-zinc-100/90 pl-9 pr-9 text-[13px] text-[#09090B] placeholder:text-zinc-400 transition-colors focus:bg-zinc-100 focus:outline-none"
             />
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-zinc-200/90 bg-white px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-500"
+            >
+              /
+            </kbd>
           </form>
 
           <Link
             to="/explore"
             aria-label="Search and explore catalog"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/6 text-zinc-200 transition-colors hover:border-[#C4B5FD]/50 hover:text-white lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-[#09090B] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
           >
             <Search size={16} aria-hidden="true" />
           </Link>
 
-          {/* Wishlist (Auth-gated) */}
+          {/* Wishlist (Auth-gated, borderless with subtle circular grey hover) */}
           <button
             type="button"
             onClick={openWishlist}
@@ -170,15 +264,15 @@ export function Navbar() {
                 : "Wishlist (sign in required)"
             }
             title={user ? "Saved wishlist" : "Sign in to use wishlist"}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/6 text-zinc-200 transition-colors hover:border-[#C4B5FD]/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
           >
             <Heart
               size={16}
               aria-hidden="true"
-              className={wishlistIds.length > 0 && user ? "fill-[#C4B5FD] text-[#C4B5FD]" : ""}
+              className={wishlistIds.length > 0 && user ? "fill-[#5B21B6] text-[#5B21B6]" : ""}
             />
             {user && wishlistIds.length > 0 ? (
-              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#6D28D9] px-1 font-mono text-[10px] text-white tabular-nums">
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#6D28D9] px-1 font-mono text-[10px] text-white tabular-nums">
                 {wishlistIds.length}
               </span>
             ) : null}
@@ -193,11 +287,11 @@ export function Navbar() {
                 ? "Cart is empty, go to explore"
                 : `Open cart (${cartCount} items)`
             }
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/6 text-zinc-200 transition-colors hover:border-[#C4B5FD]/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
           >
             <ShoppingBag size={16} aria-hidden="true" />
             {cartCount > 0 ? (
-              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#7C3AED] px-1 font-mono text-[10px] text-white tabular-nums">
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#7C3AED] px-1 font-mono text-[10px] text-white tabular-nums">
                 {cartCount}
               </span>
             ) : null}
@@ -209,7 +303,7 @@ export function Navbar() {
               type="button"
               onClick={signOut}
               title="Click to sign out"
-              className="hidden sm:inline-flex h-9 items-center gap-2 rounded-full border border-[#C4B5FD]/35 bg-[#09090B] px-4 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#5B21B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+              className="hidden sm:inline-flex h-9 items-center gap-2 rounded-full bg-[#09090B] px-4 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#5B21B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
             >
               <User size={14} aria-hidden="true" />
               <span className="max-w-[96px] truncate">{user.name}</span>
@@ -218,7 +312,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openSignIn()}
-              className="hidden sm:inline-flex h-9 items-center justify-center rounded-full border border-white/15 bg-[#09090B] px-5 text-[13px] font-medium text-white transition-colors duration-200 hover:border-[#C4B5FD]/50 hover:bg-[#5B21B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+              className="hidden sm:inline-flex h-9 items-center justify-center rounded-full bg-[#09090B] px-5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#5B21B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
             >
               Sign in
             </button>
@@ -230,7 +324,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/6 text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-800 transition-colors hover:bg-zinc-100 hover:text-[#09090B] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
           >
             {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
@@ -239,10 +333,10 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen ? (
-        <div className="border-b border-white/10 bg-[#09090D]/95 px-4 pb-5 pt-3 backdrop-blur-xl md:hidden">
+        <div className="max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-zinc-200 bg-white/95 px-4 pb-5 pt-3 text-[#09090B] shadow-lg backdrop-blur-xl md:hidden">
           <form onSubmit={handleSearchSubmit} className="relative mb-3">
             <label htmlFor="nexora-mobile-search" className="sr-only">
-              Search hardware
+              Search devices, brands...
             </label>
             <Search
               size={15}
@@ -250,38 +344,95 @@ export function Navbar() {
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"
             />
             <input
+              ref={mobileSearchRef}
               id="nexora-mobile-search"
-              type="search"
+              type="text"
+              role="searchbox"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search GPUs, OLEDs, rigs…"
-              className="h-10 w-full rounded-full border border-white/15 bg-white/8 pl-9 pr-4 text-sm text-white placeholder:text-zinc-400 focus:border-[#C4B5FD] focus:outline-none"
+              placeholder="Search devices, brands..."
+              className="h-10 w-full rounded-full bg-zinc-100 pl-9 pr-9 text-sm text-[#09090B] placeholder:text-zinc-400 focus:outline-none"
             />
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-500"
+            >
+              /
+            </kbd>
           </form>
 
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            <div className="rounded-xl">
+              <div className="flex items-center justify-between px-3 py-2.5">
+                <Link
+                  to="/explore"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-sm font-medium text-[#09090B]"
+                >
+                  Shop
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileShopExpanded((prev) => !prev)}
+                  aria-expanded={mobileShopExpanded}
+                  aria-label="Toggle Shop categories"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100"
+                >
+                  <ChevronDown
+                    size={15}
+                    aria-hidden="true"
+                    className={`transition-transform duration-200 ${
+                      mobileShopExpanded ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {mobileShopExpanded ? (
+                <div className="mb-2 space-y-1 pl-3 pr-2">
+                  {SHOWCASE_CATEGORIES.map((category, idx) => (
+                    <Link
+                      key={category.id}
+                      to={category.shopHref}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between rounded-lg px-3 py-2 text-xs hover:bg-zinc-100"
+                    >
+                      <div>
+                        <p className="font-normal text-[#09090B]">{category.name}</p>
+                        <p className="text-[11px] text-zinc-500">
+                          {category.menuDescription ?? category.description}
+                        </p>
+                      </div>
+                      <span
+                        className="font-mono text-[10px]"
+                        style={{ color: category.accent }}
+                      >
+                        0{idx + 1}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
             {navLinks.map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
-                className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-200 hover:bg-white/10 hover:text-white"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-100 hover:text-[#09090B]"
               >
                 <span>{item.label}</span>
-                {item.badge ? (
-                  <span className="rounded-full bg-[#6D28D9] px-2 py-0.5 font-mono text-[11px] text-white">
-                    {item.badge} deals
-                  </span>
-                ) : null}
               </Link>
             ))}
           </nav>
 
-          <div className="mt-3 pt-3 border-t border-white/10">
+          <div className="mt-3 border-t border-zinc-200 pt-3">
             {user ? (
               <button
                 type="button"
                 onClick={signOut}
-                className="w-full rounded-full bg-[#09090B] border border-[#C4B5FD]/30 py-2.5 text-sm font-medium text-white hover:bg-[#5B21B6]"
+                className="w-full rounded-full bg-[#09090B] py-2.5 text-sm font-medium text-white hover:bg-[#5B21B6]"
               >
                 Signed in as {user.name} · Sign out
               </button>
@@ -289,7 +440,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => openSignIn()}
-                className="w-full rounded-full bg-[#09090B] border border-white/20 py-2.5 text-sm font-medium text-white hover:bg-[#5B21B6]"
+                className="w-full rounded-full bg-[#09090B] py-2.5 text-sm font-medium text-white hover:bg-[#5B21B6]"
               >
                 Sign in
               </button>

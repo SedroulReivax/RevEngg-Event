@@ -9,7 +9,10 @@ export interface ShowcaseCategory {
   description: string;
   buttonText: string;
   imageSrc: string;
+  menuImageSrc?: string;
+  menuImagePosition?: string;
   imageAlt: string;
+  menuDescription?: string;
   imageFit: "cover" | "contain";
   imagePosition?: string;
   panelBackdrop: string;
@@ -31,8 +34,11 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     headingBefore: "Pocket size ",
     headingItalic: "flagships",
     description: "Flagship cameras, titanium frames, all-day silicon.",
+    menuDescription: "Flagship cameras, titanium frames, all-day silicon",
     buttonText: "Shop smartphones",
     imageSrc: "/images/categories/smartphones.png",
+    menuImageSrc: "/images/categories/smartphones-menu.jpg",
+    menuImagePosition: "50% 45%",
     imageAlt: "iPhone X smartphone",
     imageFit: "contain",
     panelBackdrop:
@@ -51,6 +57,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     headingItalic: "thinks",
     headingAfter: " faster.",
     description: "Workstation power that still fits in a backpack.",
+    menuDescription: "Workstation power that still fits in a backpack",
     buttonText: "Shop laptops",
     imageSrc: "/images/categories/laptops.jpg",
     imageAlt: "MacBook with backlit Apple logo",
@@ -71,6 +78,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     headingBefore: "Silence ",
     headingItalic: "engineered.",
     description: "Quiet when you want it, detail when you need it.",
+    menuDescription: "Quiet when you want it, detail when you need it",
     buttonText: "Shop headphones",
     imageSrc: "/images/categories/headphones.jpg",
     imageAlt: "Over-ear headphones against white and yellow background",
@@ -91,6 +99,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     headingBefore: "It's time, ",
     headingItalic: "reimagine.",
     description: "Health sensors and notifications on your wrist.",
+    menuDescription: "Health sensors and notifications on your wrist",
     buttonText: "Shop smartwatches",
     imageSrc: "/images/categories/smartwatches.jpg",
     imageAlt: "Apple Watch smartwatch",
@@ -111,8 +120,11 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     headingBefore: "Canvas meets ",
     headingItalic: "compute.",
     description: "A sketchbook, a studio, and second screen.",
+    menuDescription: "A sketchbook, a studio, and a second screen",
     buttonText: "Shop tablets",
     imageSrc: "/images/categories/tablets.jpg",
+    menuImageSrc: "/images/categories/tablets-menu.jpg",
+    menuImagePosition: "50% 45%",
     imageAlt: "iPad Air tablet on studio desk",
     imageFit: "cover",
     imagePosition: "44% 66%",
@@ -132,6 +144,7 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     headingItalic: "details",
     headingAfter: " that matter.",
     description: "Chargers, cables, and everything in between.",
+    menuDescription: "Chargers, cables, and everything in between",
     buttonText: "Shop accessories",
     imageSrc: "/images/categories/accessories.jpg",
     imageAlt: "MagSafe wireless charging puck",

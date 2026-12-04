@@ -5,7 +5,6 @@ import { ScrollStatementAndStats } from "../components/home/ScrollStatementAndSt
 import { DepartmentsAndEdit } from "../components/home/DepartmentsAndEdit";
 import { SpotlightHorizontal } from "../components/home/SpotlightHorizontal";
 import { LaunchAndPartners } from "../components/home/LaunchAndPartners";
-import { TheDropSection } from "../components/home/TheDropSection";
 
 export function HomePage() {
   return (
@@ -30,9 +29,6 @@ export function HomePage() {
 
       {/* 6. Light Theme: Launch Special Gradient + 4 Thin-Bordered Grid + Hollow Brand Marquee + 3 Reviews */}
       <LaunchAndPartners />
-
-      {/* 7. Black Theme: The Drop Email + Back to Top */}
-      <TheDropSection />
     </main>
   );
 }

@@ -7,6 +7,7 @@ import {
 export function WhyNexoraSection() {
   return (
     <section
+      id="why-nexora"
       aria-labelledby="why-nexora-heading"
       className="w-full bg-white py-20 text-[#09090B] sm:py-28 lg:py-32"
     >
