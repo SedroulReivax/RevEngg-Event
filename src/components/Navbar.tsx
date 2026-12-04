@@ -75,24 +75,6 @@ export function Navbar() {
     { label: "Offers", to: "/offers", badge: ACTIVE_OFFERS.length },
   ];
 
-  const isHomepage = pathname === "/";
-
-  if (isHomepage) {
-    return (
-      <header className="pointer-events-none fixed top-0 right-0 left-0 z-50">
-        <div className="mx-auto flex h-20 max-w-[1440px] items-center px-6 sm:px-10 lg:px-14">
-          <Link
-            to="/"
-            aria-label="nexora home"
-            className="pointer-events-auto inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
-          >
-            <NexoraLogo variant="on-dark" size="md" />
-          </Link>
-        </div>
-      </header>
-    );
-  }
-
   return (
     <header
       className={`fixed top-0 right-0 left-0 z-50 transition-transform duration-300 ease-out ${
