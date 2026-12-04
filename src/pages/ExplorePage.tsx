@@ -82,12 +82,10 @@ export function ExplorePage() {
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const hasCatalogBrand = EXPLORE_PRODUCTS.some(
-    (p) => p.brand.toLowerCase() === paramBrand.toLowerCase(),
+  const matchedBrand = CATALOG_BRANDS.find(
+    (brand) => brand.toLowerCase() === paramBrand.toLowerCase(),
   );
-  const initialBrand = hasCatalogBrand
-    ? EXPLORE_PRODUCTS.find((p) => p.brand.toLowerCase() === paramBrand.toLowerCase())!.brand
-    : "All Brands";
+  const initialBrand = matchedBrand ?? "All Brands";
 
   const [draftFilters, setDraftFilters] = useState<FilterState>(() => ({
     category: mappedInitialCategory,
@@ -111,10 +109,6 @@ export function ExplorePage() {
   useEffect(() => {
     const nextCategory =
       CATEGORY_SLUG_MAP[paramCategory.toLowerCase()] ?? "All Categories";
-    const matchedBrand = EXPLORE_PRODUCTS.find(
-      (p) => p.brand.toLowerCase() === paramBrand.toLowerCase(),
-    )?.brand;
-    const nextBrand = matchedBrand ?? "All Brands";
     const nextHasDeepLink = Boolean(paramCategory || matchedBrand || paramQuery || paramSort);
 
     setSearchQuery(paramQuery);
@@ -130,7 +124,7 @@ export function ExplorePage() {
       setIsInitialLandingView(false);
       const nextFilters: FilterState = {
         category: nextCategory,
-        brand: nextBrand,
+        brand: initialBrand,
         minPrice: "",
         maxPrice: "",
         minRating: null,
@@ -138,7 +132,7 @@ export function ExplorePage() {
       setDraftFilters(nextFilters);
       setAppliedFilters(nextFilters);
     }
-  }, [paramFilter, paramCategory, paramBrand, paramQuery, paramSort, initialSort]);
+  }, [paramFilter, paramCategory, matchedBrand, initialBrand, paramQuery, paramSort, initialSort]);
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
@@ -361,6 +355,7 @@ export function ExplorePage() {
               <button
                 key={brand}
                 type="button"
+                aria-pressed={active}
                 onClick={() =>
                   setDraftFilters((prev) => ({ ...prev, brand }))
                 }
@@ -499,7 +494,7 @@ export function ExplorePage() {
               ALL / ALL COLLECTIONS IN
             </p>
             <h1 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#09090B] sm:text-4xl">
-              Explore Catalog
+              Explore Catalogue
             </h1>
             <p className="mt-2 font-sans text-xs font-normal tracking-[0.06em] text-zinc-500 uppercase tabular-nums">
               SHOWING {visibleProducts.length} OF {totalMatching} PREMIUM ELECTRONICS
@@ -510,7 +505,7 @@ export function ExplorePage() {
             {/* Search Bar */}
             <div className="relative flex-1 sm:flex-initial">
               <label htmlFor="explore-catalog-search" className="sr-only">
-                Search in catalog
+                Search in catalogue
               </label>
               <Search
                 size={15}
@@ -522,7 +517,7 @@ export function ExplorePage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="Search in catalog"
+                placeholder="Search in catalogue"
                 className="h-10 w-full rounded-xl border border-zinc-200 bg-white pr-9 pl-9 text-xs text-[#09090B] placeholder:text-zinc-400 focus:border-[#5B21B6] focus:outline-none sm:w-64"
               />
               {searchQuery ? (
@@ -626,7 +621,7 @@ export function ExplorePage() {
             {/* Pagination: PREVIOUS  1  2  NEXT */}
             {totalMatching > ITEMS_PER_PAGE ? (
               <nav
-                aria-label="Catalog pagination"
+                aria-label="Catalogue pagination"
                 className="mt-10 flex items-center justify-center gap-2 border-t border-[#09090B]/10 pt-8"
               >
                 <button

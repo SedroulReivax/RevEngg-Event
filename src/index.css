@@ -68,17 +68,29 @@
   animation-play-state: paused;
 }
 
-/* Hollowed-out text for Authorised Partners marquee */
+.partners-marquee:has(.partner-outline-btn:hover, .partner-outline-btn:focus-visible)
+  .animate-marquee-left {
+  animation-play-state: paused;
+}
+
 .partner-outline-text {
-  -webkit-text-stroke: 1.25px rgba(24, 24, 32, 0.28);
+  -webkit-text-stroke: 1.25px #181820;
   color: transparent;
-  transition: -webkit-text-stroke-color 220ms ease, color 220ms ease, transform 220ms ease;
+  opacity: 0.3;
+  transition: color 220ms ease, opacity 220ms ease, -webkit-text-stroke-color 220ms ease;
 }
 
 .partner-outline-btn:hover .partner-outline-text,
 .partner-outline-btn:focus-visible .partner-outline-text {
-  -webkit-text-stroke: 1.25px #5B21B6;
-  color: rgba(91, 33, 182, 0.08);
+  -webkit-text-stroke-color: #000;
+  color: #000;
+  opacity: 1;
+}
+
+.customer-quotation-mark {
+  color: transparent;
+  -webkit-text-stroke: 1px #7c3aed;
+  letter-spacing: -0.08em;
 }
 
 /* Eyebrow section headings: tiny all-caps Fira Code in dark lavender */

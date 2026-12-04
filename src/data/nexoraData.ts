@@ -66,17 +66,9 @@ export interface DepartmentTile {
   filterKey: string;
 }
 
-export interface PillarCard {
-  id: string;
-  code: string;
-  title: string;
-  detail: string;
-}
-
 export interface CustomerReview {
   id: string;
   name: string;
-  role: string;
   quote: string;
   purchasedItem: string;
 }
@@ -491,71 +483,27 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export const FOUR_PILLAR_CARDS: PillarCard[] = [
-  {
-    id: "pillar-1",
-    code: "01 / BENCH TESTED",
-    title: "Thermal & Acoustic QC",
-    detail:
-      "Every custom workstation completes a 48-hour stress loop with logged decibel and junction temperatures before dispatch.",
-  },
-  {
-    id: "pillar-2",
-    code: "02 / AUTHORISED",
-    title: "Direct Silicon Sourcing",
-    detail:
-      "Zero grey-market stock. All GPUs, panels, and memory kits carry full manufacturer serial warranties.",
-  },
-  {
-    id: "pillar-3",
-    code: "03 / MODULAR",
-    title: "Zero-Glue Serviceability",
-    detail:
-      "Standard fasteners, tool-less dust filters, and documented wiring harnesses so upgrades take five minutes.",
-  },
-  {
-    id: "pillar-4",
-    code: "04 / DISPATCH",
-    title: "Foam-Cradled Transit",
-    detail:
-      "Expanding instapak GPU bracing and shock-monitored crates ensure flagship rigs arrive plug-and-play.",
-  },
-];
-
-export const AUTHORISED_PARTNERS: string[] = [
-  "NVIDIA",
-  "AMD",
-  "ASUS ProArt",
-  "Corsair",
-  "Keychron",
-  "Sennheiser",
-  "Logitech",
-];
-
 export const CUSTOMER_REVIEWS: CustomerReview[] = [
   {
-    id: "rev-1",
-    name: "Aarav Menon",
-    role: "Principal Lookdev Artist",
+    id: "priya-mehta",
+    name: "Priya Mehta",
     quote:
-      "Our Lumen 6K OLEDs arrived with individual spectro reports inside the foam tray. Zero dead subpixels and the TB5 single-cable setup cleaned up four desks.",
-    purchasedItem: "Lumen 32” 6K Tandem OLED",
+      "Ordered the XM6 at 11 p.m., it was on my desk before lunch the next day. Seal intact, serial matched Sony site.",
+    purchasedItem: "Sony WH-1000XM6",
   },
   {
-    id: "rev-2",
-    name: "Elena Rostova",
-    role: "ML Systems Engineer",
+    id: "arjun-sharma",
+    name: "Arjun Sharma",
     quote:
-      "Ordered a dual-GPU Studio Node through the PC Builder. Cable routing looked like an aerospace harness and thermal throttling simply never happened.",
-    purchasedItem: "Nexora Studio Node X1",
+      "I asked support whether M4 Max was overkill for Lightroom. They talked me down to the Pro and saved me 40,000.",
+    purchasedItem: "MacBook Pro M4",
   },
   {
-    id: "rev-3",
-    name: "Marcus Vance",
-    role: "Audio Mastering Lead",
+    id: "rahul-verma",
+    name: "Rahul Verma",
     quote:
-      "Fastest RMA-free hardware order I have placed this year. The Krono 75 feels milled out of a solid billet and shipped the same afternoon.",
-    purchasedItem: "Krono 75 Hall-Effect CNC",
+      "My watch strap arrived scratched. Replacement shipped the same afternoon. I didn't even have to send a photo twice.",
+    purchasedItem: "Apple Watch Series 10",
   },
 ];
 
@@ -614,14 +562,6 @@ export const CATALOG_CATEGORIES: CatalogCategory[] = [
   "Smartphones",
   "Smartwatches",
   "Tablets",
-];
-
-export const CATALOG_BRANDS: string[] = [
-  "Apple",
-  "Bose",
-  "Dell",
-  "OnePlus",
-  "Samsung",
 ];
 
 export interface CatalogProduct {
@@ -1087,3 +1027,4 @@ export const EXPLORE_PRODUCTS = [...CATALOG_PRODUCTS, spotlightTelevision].map((
   };
 });
 
+export const CATALOG_BRANDS = [...new Set(EXPLORE_PRODUCTS.map(({ brand }) => brand))].sort();

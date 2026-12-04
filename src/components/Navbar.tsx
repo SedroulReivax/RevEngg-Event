@@ -248,7 +248,7 @@ export function Navbar() {
 
           <Link
             to="/explore"
-            aria-label="Search and explore catalog"
+            aria-label="Search and explore catalogue"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-[#09090B] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
           >
             <Search size={16} aria-hidden="true" />

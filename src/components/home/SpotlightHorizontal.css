@@ -1,3 +1,7 @@
+.spotlight-surface {
+  background-image: linear-gradient(180deg, #000 0%, #000 24%, #140b23 66%, #31164d 100%);
+}
+
 .spotlight-layout {
   display: grid;
   align-items: start;
@@ -7,7 +11,7 @@
 }
 
 .spotlight-editorial .eyebrow-code-dark {
-  color: #aa98db;
+  color: #9b84ce;
 }
 
 .spotlight-heading {
