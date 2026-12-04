@@ -1,7 +1,6 @@
 import { CategoryShowcase } from "../components/home/CategoryShowcase";
 import { DualIndependentMarquee } from "../components/home/DualIndependentMarquee";
 import { WhyNexoraSection } from "../components/home/WhyNexoraSection";
-import { ScrollStatementAndStats } from "../components/home/ScrollStatementAndStats";
 import { DepartmentsAndEdit } from "../components/home/DepartmentsAndEdit";
 import { SpotlightHorizontal } from "../components/home/SpotlightHorizontal";
 import { LaunchAndPartners } from "../components/home/LaunchAndPartners";
@@ -18,10 +17,7 @@ export function HomePage() {
         <WhyNexoraSection />
       </div>
 
-      {/* 3. Light Theme: Bidirectional Scroll-Opacity Text + 4 Count-Up Stats */}
-      <ScrollStatementAndStats />
-
-      {/* 4. Light Theme: The Departments Bento + The Edit */}
+      {/* 3. Light Theme: The Departments Bento + The Edit */}
       <DepartmentsAndEdit />
 
       {/* 5. Dark Theme: Spotlight Horizontal Scroll Reel */}

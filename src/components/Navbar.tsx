@@ -175,7 +175,7 @@ export function Navbar() {
                 to="/explore"
                 aria-expanded={shopMenuOpen}
                 onClick={() => setShopMenuOpen(false)}
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-3 py-1.5 text-[13px] font-medium text-zinc-700 transition-colors hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#09090B] ring-1 ring-zinc-200/85 shadow-[0_1px_4px_rgba(9,9,11,0.06)] transition-shadow hover:ring-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
               >
                 <span>Shop</span>
                 <ChevronDown
@@ -363,7 +363,7 @@ export function Navbar() {
 
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             <div className="rounded-xl">
-              <div className="flex items-center justify-between px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-full border border-zinc-200 bg-white px-3 py-2.5">
                 <Link
                   to="/explore"
                   onClick={() => setMobileOpen(false)}
@@ -390,14 +390,21 @@ export function Navbar() {
 
               {mobileShopExpanded ? (
                 <div className="mb-2 space-y-1 pl-3 pr-2">
-                  {SHOWCASE_CATEGORIES.map((category, idx) => (
+                  {SHOWCASE_CATEGORIES.map((category) => (
                     <Link
                       key={category.id}
                       to={category.shopHref}
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center justify-between rounded-lg px-3 py-2 text-xs hover:bg-zinc-100"
+                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-xs hover:bg-zinc-100"
                     >
-                      <div>
+                      <img
+                        src={category.menuImageSrc ?? category.imageSrc}
+                        alt=""
+                        loading="lazy"
+                        style={{ objectPosition: category.menuImagePosition ?? category.imagePosition }}
+                        className="size-10 shrink-0 rounded-md object-cover"
+                      />
+                      <div className="flex-1">
                         <p className="font-normal text-[#09090B]">{category.name}</p>
                         <p className="text-[11px] text-zinc-500">
                           {category.menuDescription ?? category.description}
@@ -407,7 +414,7 @@ export function Navbar() {
                         className="font-mono text-[10px]"
                         style={{ color: category.accent }}
                       >
-                        0{idx + 1}
+                        {category.indexLabel}
                       </span>
                     </Link>
                   ))}

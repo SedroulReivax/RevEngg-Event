@@ -307,9 +307,16 @@ export function CatalogProductCard({ product }: CatalogProductCardProps) {
                 {formatINR(product.price)}
               </span>
               {product.originalPrice != null ? (
-                <span className="font-sans text-xs text-zinc-500 line-through tabular-nums">
-                  {formatINR(product.originalPrice)}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-sans text-xs text-zinc-500 line-through tabular-nums">
+                    {formatINR(product.originalPrice)}
+                  </span>
+                  {product.offerLabel ? (
+                    <span className="rounded bg-[#5B21B6]/10 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wide text-[#5B21B6]">
+                      {product.offerLabel}
+                    </span>
+                  ) : null}
+                </div>
               ) : null}
             </>
           ) : null}

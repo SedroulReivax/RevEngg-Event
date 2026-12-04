@@ -213,12 +213,12 @@ export const TIMED_OPTIONS: TimedOption[] = [
 ];
 
 export const MARQUEE_ITEMS: string[] = [
-  "NO COST EMI ON CARDS",
-  "SHIPS IN 24 HOURS",
-  "SEALED MANUFACTURER WARRANTY",
-  "FREE EXPRESS DELIVERY OVER ₹5000",
-  "7-DAY REPLACEMENT",
-  "GENUINE SERIAL NUMBERS",
+  "No Cost EMI on Cards",
+  "Ships in 24 Hours",
+  "Sealed Manufacturer Warranty",
+  "Free Express Delivery Over ₹5,000",
+  "7-Day Replacement",
+  "Genuine Serial Numbers",
 ];
 
 export const WHY_NEXORA_HEADING = "— WHY NEXORA?";
@@ -664,6 +664,13 @@ export function formatINR(value: number): string {
   }).format(value);
 }
 
+export const EDITOR_PICK_IDS = [
+  "samsung-galaxy-z-fold6",
+  "apple-iphone-16",
+  "apple-ipad-pro-m4-12-9",
+  "apple-watch-series-10",
+] as const;
+
 /** Base assortment for the storefront's existing merchandising sections. */
 export const CATALOG_PRODUCTS: CatalogProduct[] = [
   // Page 1 — 12 products
@@ -687,6 +694,9 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/galaxy-z-fold6.png",
     imageAlt: "Samsung Galaxy Z Fold6 unfolded front and rear view",
     imageFit: "contain",
+    price: 154999,
+    originalPrice: 164999,
+    offerLabel: "NEXORA OFFER · ₹10,000 OFF",
     pageGroup: 1,
     pageOrder: 2,
     popularityScore: 88,
@@ -712,6 +722,9 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     imageAlt: "OnePlus Buds Pro 2 earbuds facing each other on red background",
     imageBg: "#DC2626",
     imageFit: "contain",
+    price: 9999,
+    originalPrice: 11999,
+    offerLabel: "NEXORA OFFER · ₹2,000 OFF",
     rating: 4.5,
     pageGroup: 1,
     pageOrder: 4,
@@ -803,6 +816,11 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/sony-wf-1000xm5.png",
     imageAlt: "Sony WF-1000XM5 true wireless earbuds",
     imageFit: "contain",
+    price: 22990,
+    // Sony India lists an MRP of ₹29,990 and a 4/5 customer rating.
+    originalPrice: 29990,
+    offerLabel: "NEXORA OFFER · ₹7,000 OFF",
+    rating: 4.0,
     pageGroup: 1,
     pageOrder: 10,
     popularityScore: 89,
@@ -850,15 +868,17 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   {
     id: "apple-ipad-pro-m4-12-9",
     brand: "Apple",
-    name: "iPad Pro M4 12.9-inch",
+    name: "iPad Pro 13-inch (M4)",
+    searchAlias: "iPad Pro M4 12.9-inch",
     category: "Tablets",
     image: "/images/products/ipad-pro-m4.png",
     imageAlt: "Apple iPad Pro M4",
     imageFit: "contain",
+    price: 109900,
+    originalPrice: 129900,
+    offerLabel: "NEXORA OFFER · ₹20,000 OFF",
     spotlight: {
       order: 3,
-      displayName: "iPad Pro 13-inch (M4)",
-      price: 109900,
       image: "/images/spotlight/ipad-pro-m4.webp",
       specs: ["Apple M4", "13-inch Ultra Retina XDR OLED", "256GB / 512GB / 1TB / 2TB"],
     },
@@ -887,12 +907,16 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/apple-watch-series-10.png",
     imageAlt: "Apple Watch Series 10",
     imageFit: "contain",
+    price: 45900,
+    // Flipkart lists this MRP and rating for the 46 mm GPS + Cellular aluminium model.
+    originalPrice: 59900,
+    offerLabel: "NEXORA OFFER · ₹14,000 OFF",
     spotlight: {
       order: 6,
-      price: 45900,
       image: "/images/spotlight/apple-watch-series-10.webp",
       specs: ["46mm GPS + Cellular · LTPO3 OLED Retina", "Apple S10", "Up to 18 hours"],
     },
+    rating: 4.7,
     pageGroup: 2,
     pageOrder: 4,
     popularityScore: 92,
@@ -905,6 +929,9 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     image: "/images/products/bose-qc45.png",
     imageAlt: "Bose QuietComfort 45 wireless headphones",
     imageFit: "contain",
+    price: 27900,
+    originalPrice: 29900,
+    offerLabel: "NEXORA OFFER · ₹2,000 OFF",
     pageGroup: 2,
     pageOrder: 5,
     popularityScore: 84,
@@ -1054,7 +1081,7 @@ export const EXPLORE_PRODUCTS = [...CATALOG_PRODUCTS, spotlightTelevision].map((
   return {
     ...product,
     name: feature.displayName ?? product.name,
-    searchAlias: feature.displayName ? product.name : undefined,
+    searchAlias: feature.displayName ? product.name : product.searchAlias,
     price: feature.price ?? product.price,
     offerLabel: feature.price != null ? undefined : product.offerLabel,
   };

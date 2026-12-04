@@ -1,398 +1,180 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight, MoveHorizontal } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { SHOWCASE_CATEGORIES, type ShowcaseCategory } from "../../data/categoriesData";
+import { SHOWCASE_CATEGORIES } from "../../data/categoriesData";
+
+const CarouselStage3D = lazy(() => import("./CarouselStage3D"));
 
 const PANEL_COUNT = SHOWCASE_CATEGORIES.length;
-const ANGLE_STEP = 360 / PANEL_COUNT; // 60deg
-const CYLINDER_RADIUS = 305;
-const SLICES = 9;
-const PANEL_ARC_DEG = 41;
-const SLICE_STEP_DEG = PANEL_ARC_DEG / SLICES;
-// Exact chord width on the cylinder so image mapping & 3D slice edges match 1:1
-const SLICE_CHORD_WIDTH = 2 * CYLINDER_RADIUS * Math.tan((SLICE_STEP_DEG * Math.PI) / 360);
-const PANEL_WIDTH = SLICE_CHORD_WIDTH * SLICES;
-const PANEL_HEIGHT = 324;
-const SLICE_BASE_WIDTH = SLICE_CHORD_WIDTH;
-const SLICE_RENDER_WIDTH = SLICE_CHORD_WIDTH + 1.05;
-
+const ANGLE_STEP_RAD = (Math.PI * 2) / PANEL_COUNT;
 const AUTO_ROTATE_MS = 4200;
 
-function normalizeCategoryIndex(angle: number): number {
-  const raw = Math.round(-angle / ANGLE_STEP);
+function wrapAngle(angle: number) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+function normalizeCategoryIndex(angleRad: number): number {
+  const raw = Math.round(-angleRad / ANGLE_STEP_RAD);
   return ((raw % PANEL_COUNT) + PANEL_COUNT) % PANEL_COUNT;
 }
 
-function shortestAngleToCategory(currentAngle: number, targetIndex: number): number {
-  const desiredMod = -targetIndex * ANGLE_STEP;
-  const diff = ((((desiredMod - currentAngle) % 360) + 540) % 360) - 180;
-  return currentAngle + diff;
-}
-
-interface CurvedPanelProps {
-  category: ShowcaseCategory;
-  panelIndex: number;
-  isActive: boolean;
-  isReflection?: boolean;
-  prefersReduced: boolean;
-  onSelect: (index: number) => void;
-  setGroupRef: (el: HTMLDivElement | null) => void;
-}
-
-function CurvedPanel({
-  category,
-  panelIndex,
-  isActive,
-  isReflection = false,
-  prefersReduced,
-  onSelect,
-  setGroupRef,
-}: CurvedPanelProps) {
-  const panelBaseAngle = panelIndex * ANGLE_STEP;
-  const midSlice = (SLICES - 1) / 2;
-
-  return (
-    <div
-      ref={setGroupRef}
-      onClick={isReflection ? undefined : () => onSelect(panelIndex)}
-      role={isReflection ? undefined : "button"}
-      tabIndex={isReflection ? undefined : 0}
-      aria-label={isReflection ? undefined : `Focus ${category.name}`}
-      onKeyDown={
-        isReflection
-          ? undefined
-          : (e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onSelect(panelIndex);
-              }
-            }
-      }
-      className={
-        isReflection
-          ? "pointer-events-none absolute top-0 left-0 h-full w-full"
-          : "group absolute top-0 left-0 h-full w-full cursor-pointer focus-visible:outline-none"
-      }
-      style={{
-        transformStyle: "preserve-3d",
-      }}
-    >
-      {Array.from({ length: SLICES }, (_, sliceIdx) => {
-        const offsetSlice = sliceIdx - midSlice;
-        const sliceAngle = panelBaseAngle + offsetSlice * SLICE_STEP_DEG;
-        const isLeftEdge = sliceIdx === 0;
-        const isRightEdge = sliceIdx === SLICES - 1;
-        const edgeRadius = `${isLeftEdge ? "20px" : "0px"} ${isRightEdge ? "20px" : "0px"} ${
-          isRightEdge ? "20px" : "0px"
-        } ${isLeftEdge ? "20px" : "0px"}`;
-
-        return (
-          <div
-            key={sliceIdx}
-            className="absolute top-1/2 left-1/2"
-            style={{
-              width: `${SLICE_RENDER_WIDTH}px`,
-              height: `${PANEL_HEIGHT}px`,
-              marginLeft: `${-SLICE_RENDER_WIDTH / 2}px`,
-              marginTop: `${-PANEL_HEIGHT / 2}px`,
-              transformStyle: "preserve-3d",
-              transform: `rotateY(${sliceAngle}deg) translateZ(${CYLINDER_RADIUS}px)`,
-            }}
-          >
-            {/* Leaf clipped surface (safe for overflow, opacity, filter without flattening preserve-3d) */}
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                borderRadius: edgeRadius,
-                background: category.panelBackdrop,
-                filter: "brightness(var(--panel-brightness, 1))",
-                borderTop: `1px solid rgba(${category.accentRgb}, var(--panel-border-alpha, 0.35))`,
-                borderBottom: `1px solid rgba(${category.accentRgb}, var(--panel-border-alpha, 0.28))`,
-                borderLeft: isLeftEdge
-                  ? `1px solid rgba(${category.accentRgb}, var(--panel-border-alpha, 0.45))`
-                  : "none",
-                borderRight: isRightEdge
-                  ? `1px solid rgba(${category.accentRgb}, var(--panel-border-alpha, 0.45))`
-                  : "none",
-                boxShadow: isActive && !isReflection
-                  ? `0 22px 48px -18px rgba(${category.accentRgb}, 0.42)`
-                  : "none",
-                transition: "box-shadow 450ms ease",
-              }}
-            >
-              {/* Full-width panel canvas shifted per slice so image & glare align seamlessly */}
-              <div
-                className="relative h-full shrink-0"
-                style={{
-                  width: `${PANEL_WIDTH}px`,
-                  transform: `translateX(${-sliceIdx * SLICE_BASE_WIDTH}px)`,
-                }}
-              >
-                {/* Studio backdrop tint */}
-                <div
-                  className="absolute inset-0"
-                  style={{ background: category.panelBackdrop }}
-                />
-
-                {/* Product photograph */}
-                <img
-                  src={category.imageSrc}
-                  alt={isReflection ? "" : category.imageAlt}
-                  draggable={false}
-                  loading="eager"
-                  className={`relative z-[1] h-full w-full select-none ${
-                    category.imageFit === "contain"
-                      ? "object-contain p-5"
-                      : "object-cover"
-                  }`}
-                  style={{
-                    objectPosition: category.imagePosition ?? "50% 50%",
-                  }}
-                />
-
-                {/* Subtle edge vignette & category rim gradient so bright photos sit naturally in dark space */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-[2]"
-                  style={{
-                    background: `linear-gradient(180deg, rgba(7,7,10,0.28) 0%, rgba(7,7,10,0.02) 24%, rgba(7,7,10,0.04) 72%, rgba(7,7,10,0.68) 100%), radial-gradient(circle at 50% 45%, transparent 48%, rgba(${category.accentRgb}, 0.16) 100%)`,
-                  }}
-                />
-
-                {/* Moving reflective display glare */}
-                {!prefersReduced && (
-                  <div
-                    aria-hidden="true"
-                    className="showcase-glare-sweep pointer-events-none absolute -top-1/2 -left-1/3 z-[3] h-[200%] w-[58%]"
-                    style={{
-                      animationDelay: `${panelIndex * -1.05}s`,
-                      background: `linear-gradient(90deg, transparent 0%, rgba(${category.accentRgb}, 0.10) 32%, rgba(255,255,255,0.22) 50%, rgba(${category.accentRgb}, 0.08) 68%, transparent 100%)`,
-                      mixBlendMode: "screen",
-                    }}
-                  />
-                )}
-
-                {/* Depth veil controlled by CSS custom property */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-[4]"
-                  style={{
-                    backgroundColor: "#07070A",
-                    opacity: "var(--panel-veil, 0)",
-                  }}
-                />
-
-                {/* Minimal top glass hairline + subtle category tag at bottom */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-px"
-                  style={{
-                    background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent)`,
-                  }}
-                />
-                {!isReflection && (
-                  <div className="pointer-events-none absolute right-3.5 bottom-3 left-3.5 z-[5] flex items-center justify-between">
-                    <span className="font-mono text-[9.5px] tracking-[0.18em] text-white/75 uppercase">
-                      {category.indexLabel}
-                    </span>
-                    <span
-                      className="h-1.5 w-1.5 rounded-full transition-opacity duration-300"
-                      style={{
-                        backgroundColor: category.accentSoft,
-                        opacity: isActive ? 1 : 0.45,
-                        boxShadow: isActive ? `0 0 10px ${category.accent}` : "none",
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+function shortestAngleToCategory(currentRad: number, targetIndex: number): number {
+  const desired = -targetIndex * ANGLE_STEP_RAD;
+  return currentRad + wrapAngle(desired - currentRad);
 }
 
 export function CategoryShowcase() {
   const prefersReduced = Boolean(useReducedMotion());
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
+  const [isDraggingRing, setIsDraggingRing] = useState(false);
+  const [stageReady, setStageReady] = useState(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const dragSheenRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const ringRotorSvgRef = useRef<SVGGElement | null>(null);
+  const ringFaceRef = useRef<SVGSVGElement | null>(null);
+  const ringPointerRef = useRef<{ id: number; angle: number; distance: number } | null>(null);
 
-  // 3D DOM refs driven smoothly at 60fps without triggering React re-renders
-  const mainTiltRef = useRef<HTMLDivElement | null>(null);
-  const mainRotorRef = useRef<HTMLDivElement | null>(null);
-  const reflTiltRef = useRef<HTMLDivElement | null>(null);
-  const reflRotorRef = useRef<HTMLDivElement | null>(null);
-  const panelGroupRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const reflPanelGroupRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Physics state refs
-  const currentAngleRef = useRef(0);
-  const targetAngleRef = useRef(0);
+  // Frame-rate-independent physics refs (radians) — zero per-frame React state updates
+  const currentAngleRadRef = useRef(0);
+  const targetAngleRadRef = useRef(0);
+  const velocityRadRef = useRef(0);
   const activeIndexRef = useRef(0);
+
   const isDraggingRef = useRef(false);
   const isHoveringCarouselRef = useRef(false);
-  const dragStartXRef = useRef(0);
-  const dragStartAngleRef = useRef(0);
-  const didDragMoveRef = useRef(false);
-  const lastManualActionRef = useRef(0);
+  const dragLastXRef = useRef(0);
+  const lastDragMoveMsRef = useRef(0);
+  const cycleElapsedMsRef = useRef(0);
+  const manualPauseUntilRef = useRef(0);
 
-  // Smooth tilt refs (mouse + scroll)
+  // Section-wide subtle 3D mouse + scroll tilt
   const targetMouseTiltRef = useRef({ x: 0, y: 0 });
-  const currentTiltRef = useRef({ x: -3.5, y: 0 });
+  const currentTiltRef = useRef({ x: 3.5, y: 0 });
   const scrollTiltXRef = useRef(0);
 
-  const syncActiveIndex = useCallback((nextIdx: number) => {
+  const syncActiveIndex = useCallback((nextIdx: number, resetProgress = false) => {
     if (activeIndexRef.current !== nextIdx) {
       activeIndexRef.current = nextIdx;
       setActiveIndex(nextIdx);
+      if (resetProgress) {
+        cycleElapsedMsRef.current = 0;
+      }
     }
   }, []);
 
   const selectCategory = useCallback(
     (index: number) => {
-      if (didDragMoveRef.current) return;
-      lastManualActionRef.current = performance.now();
-      targetAngleRef.current = shortestAngleToCategory(currentAngleRef.current, index);
-      syncActiveIndex(index);
+      velocityRadRef.current = 0;
+      manualPauseUntilRef.current = performance.now() + 2600;
+      cycleElapsedMsRef.current = 0;
+      targetAngleRadRef.current = shortestAngleToCategory(currentAngleRadRef.current, index);
+      syncActiveIndex(index, true);
     },
     [syncActiveIndex],
   );
 
-  // Auto-rotation interval (4.2s) pausing during drag/hover or immediately after manual interaction
-  useEffect(() => {
-    if (prefersReduced) return;
-    const interval = window.setInterval(() => {
-      if (isDraggingRef.current || isHoveringCarouselRef.current) return;
-      if (performance.now() - lastManualActionRef.current < 2600) return;
-
-      const nextIdx = (activeIndexRef.current + 1) % PANEL_COUNT;
-      targetAngleRef.current = shortestAngleToCategory(currentAngleRef.current, nextIdx);
-      syncActiveIndex(nextIdx);
-    }, AUTO_ROTATE_MS);
-
-    return () => window.clearInterval(interval);
-  }, [prefersReduced, syncActiveIndex]);
-
-  // Scroll listener for subtle 3D tilt (non-blocking)
+  // Scroll tilt contribution
   useEffect(() => {
     if (prefersReduced) return;
     const onScroll = () => {
       const vh = window.innerHeight || 900;
       const ratio = Math.min(1, Math.max(0, window.scrollY / vh));
-      scrollTiltXRef.current = -ratio * 9;
+      scrollTiltXRef.current = ratio * 8;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [prefersReduced]);
 
-  const applyTransforms = useCallback(
-    (angle: number, tiltX: number, tiltY: number, elapsedSec: number) => {
-      const tiltTransform = `rotateX(${tiltX.toFixed(3)}deg) rotateY(${tiltY.toFixed(3)}deg)`;
-      const rotorTransform = `rotateY(${angle.toFixed(3)}deg)`;
-
-      if (mainTiltRef.current) mainTiltRef.current.style.transform = tiltTransform;
-      if (mainRotorRef.current) mainRotorRef.current.style.transform = rotorTransform;
-      if (reflTiltRef.current) reflTiltRef.current.style.transform = tiltTransform;
-      if (reflRotorRef.current) reflRotorRef.current.style.transform = rotorTransform;
-
-      for (let i = 0; i < PANEL_COUNT; i++) {
-        const panelEl = panelGroupRefs.current[i];
-        const reflEl = reflPanelGroupRefs.current[i];
-
-        const worldAngle = i * ANGLE_STEP + angle;
-        const delta = ((((worldAngle % 360) + 540) % 360) - 180);
-        const frontness = (Math.cos((delta * Math.PI) / 180) + 1) / 2;
-
-        const brightness = 0.42 + 0.58 * Math.pow(frontness, 1.15);
-        const veil = 0.68 * (1 - Math.pow(frontness, 0.9));
-        const borderAlpha = 0.14 + 0.52 * Math.pow(frontness, 1.35);
-
-        const floatY = prefersReduced
-          ? 0
-          : Math.sin(elapsedSec * (0.95 + i * 0.08) + i * 1.25) * 6.5;
-
-        if (panelEl) {
-          panelEl.style.transform = `translate3d(0, ${floatY.toFixed(2)}px, 0)`;
-          panelEl.style.setProperty("--panel-brightness", brightness.toFixed(3));
-          panelEl.style.setProperty("--panel-veil", veil.toFixed(3));
-          panelEl.style.setProperty("--panel-border-alpha", borderAlpha.toFixed(3));
-        }
-
-        if (reflEl) {
-          reflEl.style.transform = `translate3d(0, ${(floatY * 0.65).toFixed(2)}px, 0)`;
-          reflEl.style.setProperty("--panel-brightness", (brightness * 0.8).toFixed(3));
-          reflEl.style.setProperty("--panel-veil", Math.min(0.84, veil + 0.16).toFixed(3));
-          reflEl.style.setProperty("--panel-border-alpha", (borderAlpha * 0.45).toFixed(3));
-        }
-      }
-
-      if (dragSheenRef.current) {
-        const progressNorm = (((angle / 360) % 1) + 1) % 1;
-        dragSheenRef.current.style.left = `${(progressNorm * 78).toFixed(2)}%`;
-      }
-    },
-    [prefersReduced],
-  );
-
-  // Single settle pass when reduced motion is enabled
+  // Unified frame-rate-independent physics, YouTube progress bar & auto-advance loop
   useEffect(() => {
-    if (!prefersReduced) return;
-    currentAngleRef.current = targetAngleRef.current;
-    applyTransforms(currentAngleRef.current, -3.5, 0, 0);
-  }, [prefersReduced, activeIndex, applyTransforms]);
-
-  // Continuous 60fps animation loop (independent of activeIndex so float phase never resets)
-  useEffect(() => {
-    if (prefersReduced) return;
-
     let rafId = 0;
-    let lastTime = performance.now();
-
+    let lastNow = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      const elapsedSec = now / 1000;
+      const elapsedMs = Math.min(50, Math.max(0, now - lastNow));
+      const dt = elapsedMs / 1000;
+      lastNow = now;
 
-      if (!isDraggingRef.current) {
-        const angleEase = 1 - Math.exp(-8.5 * dt);
-        currentAngleRef.current += (targetAngleRef.current - currentAngleRef.current) * angleEase;
+      if (prefersReduced) {
+        currentAngleRadRef.current = targetAngleRadRef.current;
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = "scaleX(1)";
+        }
+      } else {
+        // Momentum decay after release, then snap cleanly to nearest category
+        if (!isDraggingRef.current) {
+          if (Math.abs(velocityRadRef.current) > 0.04) {
+            const decay = Math.exp(-5.4 * dt);
+            currentAngleRadRef.current += velocityRadRef.current * (1 - decay) / 5.4;
+            targetAngleRadRef.current = currentAngleRadRef.current;
+            velocityRadRef.current *= decay;
+            syncActiveIndex(normalizeCategoryIndex(currentAngleRadRef.current), false);
+            cycleElapsedMsRef.current = 0;
+          } else if (velocityRadRef.current !== 0) {
+            velocityRadRef.current = 0;
+            const snappedIdx = normalizeCategoryIndex(currentAngleRadRef.current);
+            targetAngleRadRef.current = shortestAngleToCategory(
+              currentAngleRadRef.current,
+              snappedIdx,
+            );
+            syncActiveIndex(snappedIdx, true);
+          } else {
+            const ease = 1 - Math.exp(-8.5 * dt);
+            currentAngleRadRef.current +=
+              (targetAngleRadRef.current - currentAngleRadRef.current) * ease;
+          }
+        }
+
+        // YouTube-style left-to-right progress bar driving auto-rotation
+        const isPaused =
+          isDraggingRef.current ||
+          isHoveringCarouselRef.current ||
+          now < manualPauseUntilRef.current;
+
+        if (!isPaused) cycleElapsedMsRef.current += elapsedMs;
+        const progressNorm = Math.min(1, cycleElapsedMsRef.current / AUTO_ROTATE_MS);
+
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${progressNorm.toFixed(4)})`;
+        }
+
+        if (!isPaused && cycleElapsedMsRef.current >= AUTO_ROTATE_MS) {
+          cycleElapsedMsRef.current = 0;
+          const nextIdx = (activeIndexRef.current + 1) % PANEL_COUNT;
+          targetAngleRadRef.current = shortestAngleToCategory(currentAngleRadRef.current, nextIdx);
+          syncActiveIndex(nextIdx, true);
+        }
+
+        // Smooth tilt easing
+        const desiredTiltX = 3.5 + targetMouseTiltRef.current.x + scrollTiltXRef.current;
+        const desiredTiltY = targetMouseTiltRef.current.y;
+        const tiltEase = 1 - Math.exp(-6.5 * dt);
+        currentTiltRef.current.x += (desiredTiltX - currentTiltRef.current.x) * tiltEase;
+        currentTiltRef.current.y += (desiredTiltY - currentTiltRef.current.y) * tiltEase;
       }
 
-      const angle = currentAngleRef.current;
-      if (isDraggingRef.current) {
-        syncActiveIndex(normalizeCategoryIndex(angle));
+      // Sync visual orbital ring marker directly in DOM
+      if (ringRotorSvgRef.current) {
+        const deg = ((currentAngleRadRef.current * 180) / Math.PI).toFixed(2);
+        ringRotorSvgRef.current.setAttribute("transform", `rotate(${deg} 140 140)`);
       }
-
-      const desiredTiltX = -3.5 + targetMouseTiltRef.current.x + scrollTiltXRef.current;
-      const desiredTiltY = targetMouseTiltRef.current.y;
-      const tiltEase = 1 - Math.exp(-6.5 * dt);
-      currentTiltRef.current.x += (desiredTiltX - currentTiltRef.current.x) * tiltEase;
-      currentTiltRef.current.y += (desiredTiltY - currentTiltRef.current.y) * tiltEase;
-
-      applyTransforms(angle, currentTiltRef.current.x, currentTiltRef.current.y, elapsedSec);
 
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [prefersReduced, applyTransforms, syncActiveIndex]);
+  }, [prefersReduced, syncActiveIndex]);
 
-  // Mouse responsiveness across the showcase section
   const handleSectionMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (prefersReduced || !sectionRef.current) return;
     const rect = sectionRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     targetMouseTiltRef.current = {
-      x: -ny * 7.5,
-      y: nx * 11,
+      x: ny * 5.5,
+      y: nx * 8.5,
     };
   };
 
@@ -400,66 +182,102 @@ export function CategoryShowcase() {
     targetMouseTiltRef.current = { x: 0, y: 0 };
   };
 
-  // Thin purple line pointer drag handlers
-  const handleDragPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Synthetic or unsupported pointer events may not have an active pointerId
-    }
+  const startDrag = useCallback((clientX: number) => {
     isDraggingRef.current = true;
-    setIsDragging(true);
-    didDragMoveRef.current = false;
-    dragStartXRef.current = e.clientX;
-    dragStartAngleRef.current = currentAngleRef.current;
-    lastManualActionRef.current = performance.now();
-  };
+    setIsDraggingRing(true);
+    dragLastXRef.current = clientX;
+    lastDragMoveMsRef.current = performance.now();
+    velocityRadRef.current = 0;
+    cycleElapsedMsRef.current = 0;
+    manualPauseUntilRef.current = performance.now() + 2600;
+  }, []);
 
-  const handleDragPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return;
-    const dx = e.clientX - dragStartXRef.current;
-    if (Math.abs(dx) > 3) {
-      didDragMoveRef.current = true;
-    }
-    const nextAngle = dragStartAngleRef.current + dx * 0.44;
-    currentAngleRef.current = nextAngle;
-    targetAngleRef.current = nextAngle;
-    if (prefersReduced) {
-      syncActiveIndex(normalizeCategoryIndex(nextAngle));
-      applyTransforms(nextAngle, -3.5, 0, 0);
-    }
-  };
+  const rotateDrag = useCallback(
+    (radDelta: number) => {
+      if (!isDraggingRef.current) return;
+      const now = performance.now();
+      const elapsed = Math.max(8, now - lastDragMoveMsRef.current) / 1000;
+      lastDragMoveMsRef.current = now;
+      currentAngleRadRef.current += radDelta;
+      targetAngleRadRef.current = currentAngleRadRef.current;
+      velocityRadRef.current = Math.max(-7.5, Math.min(7.5, radDelta / elapsed));
+      cycleElapsedMsRef.current = 0;
+      syncActiveIndex(normalizeCategoryIndex(currentAngleRadRef.current), false);
+    },
+    [syncActiveIndex],
+  );
 
-  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+  const moveDrag = useCallback((clientX: number) => {
+    const dx = clientX - dragLastXRef.current;
+    dragLastXRef.current = clientX;
+    if (dx !== 0) rotateDrag(dx * 0.0085);
+  }, [rotateDrag]);
+
+  const endDrag = useCallback(() => {
     if (!isDraggingRef.current) return;
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Ignore if pointer capture was already released
-    }
     isDraggingRef.current = false;
-    setIsDragging(false);
-    lastManualActionRef.current = performance.now();
+    setIsDraggingRing(false);
+    manualPauseUntilRef.current = performance.now() + 2400;
 
-    const snappedAngle = Math.round(currentAngleRef.current / ANGLE_STEP) * ANGLE_STEP;
-    targetAngleRef.current = snappedAngle;
-    syncActiveIndex(normalizeCategoryIndex(snappedAngle));
-    window.setTimeout(() => {
-      didDragMoveRef.current = false;
-    }, 40);
+    if (prefersReduced || performance.now() - lastDragMoveMsRef.current > 100 ||
+        Math.abs(velocityRadRef.current) <= 0.12) {
+      velocityRadRef.current = 0;
+      const snappedIdx = normalizeCategoryIndex(currentAngleRadRef.current);
+      targetAngleRadRef.current = shortestAngleToCategory(currentAngleRadRef.current, snappedIdx);
+      syncActiveIndex(snappedIdx, true);
+    }
+
+  }, [prefersReduced, syncActiveIndex]);
+
+  const getRingPointerAngle = (clientX: number, clientY: number) => {
+    const face = ringFaceRef.current!.getBoundingClientRect();
+    return Math.atan2(
+      (clientY - face.top - face.height / 2) / face.height,
+      (clientX - face.left - face.width / 2) / face.width,
+    );
+  };
+
+  // Circular Drag Ring pointer handlers
+  const handleRingPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || isDraggingRef.current) return;
+    ringPointerRef.current = {
+      id: e.pointerId,
+      angle: getRingPointerAngle(e.clientX, e.clientY),
+      distance: 0,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    startDrag(e.clientX);
+  };
+
+  const handleRingPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pointer = ringPointerRef.current;
+    if (pointer?.id !== e.pointerId) return;
+    const angle = getRingPointerAngle(e.clientX, e.clientY);
+    const delta = wrapAngle(angle - pointer.angle);
+    pointer.angle = angle;
+    pointer.distance += Math.abs(delta);
+    if (delta !== 0) rotateDrag(delta);
+  };
+
+  const handleRingPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pointer = ringPointerRef.current;
+    if (pointer?.id !== e.pointerId) return;
+    ringPointerRef.current = null;
+    endDrag();
+    if (e.type === "pointerup" && pointer.distance < 0.08) {
+      const angleFromFront = pointer.angle - Math.PI / 2 - currentAngleRadRef.current;
+      selectCategory(normalizeCategoryIndex(-angleFromFront));
+    }
   };
 
   const handleScrollToExplore = () => {
-    const nextEl = document.getElementById("explore-catalog");
-    if (nextEl) {
-      nextEl.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
-    }
+    document
+      .getElementById("explore-catalog")
+      ?.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
   };
 
   const activeCategory = SHOWCASE_CATEGORIES[activeIndex];
+  const fullHeadingText = `${activeCategory.headingBefore}${activeCategory.headingItalic}${activeCategory.headingAfter ?? ""}`;
 
   return (
     <section
@@ -478,15 +296,15 @@ export function CategoryShowcase() {
         }}
       />
 
-      {/* Main two-column hero composition */}
+      {/* Main Two-Column Hero Composition */}
       <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 items-center px-6 sm:px-10 lg:px-14">
-        <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
-          {/* LEFT SIDE: Category Heading, Description, Primary CTA, Browse All */}
+        <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
+          {/* LEFT SIDE: Category Eyebrow, Exact Heading, Description, Primary CTA */}
           <div className="relative z-20 lg:col-span-5 lg:pr-6">
-            <div className="min-h-[260px] flex flex-col justify-center">
+            <div className="flex min-h-[250px] flex-col justify-center">
               <motion.div
                 key={activeCategory.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               >
@@ -496,14 +314,17 @@ export function CategoryShowcase() {
                     style={{ backgroundColor: activeCategory.accent }}
                   />
                   <span
-                    className="font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-300"
+                    className="font-mono text-[11px] tracking-[0.11em] uppercase transition-colors duration-300"
                     style={{ color: activeCategory.accentSoft }}
                   >
                     {activeCategory.indicatorLabel}
                   </span>
                 </div>
 
-                <h1 className="text-4xl font-semibold tracking-[-0.03em] leading-[1.06] text-white sm:text-5xl xl:text-[3.55rem]">
+                <h1
+                  aria-label={fullHeadingText}
+                  className="text-4xl font-semibold leading-[1.06] tracking-tight text-white sm:text-5xl xl:text-[3.45rem]"
+                >
                   {activeCategory.headingBefore}
                   <span
                     className="font-serif font-normal italic transition-colors duration-300"
@@ -519,7 +340,6 @@ export function CategoryShowcase() {
                 </p>
               </motion.div>
 
-              {/* Primary Shopping Button + Browse All Six Categories */}
               <div className="mt-9 flex flex-wrap items-center gap-4">
                 <Link
                   to={activeCategory.shopHref}
@@ -547,7 +367,7 @@ export function CategoryShowcase() {
             </div>
           </div>
 
-          {/* RIGHT SIDE: Large Floating 3D Cylindrical Carousel, Reflection, Purple Drag Line, Indicators */}
+          {/* RIGHT SIDE: Three.js Smooth 3D Carousel + Orbital Circular Drag Ring */}
           <div className="relative z-10 flex flex-col items-center lg:col-span-7">
             <div
               onMouseEnter={() => {
@@ -558,222 +378,176 @@ export function CategoryShowcase() {
               }}
               className="relative flex w-full flex-col items-center"
             >
-              {/* Responsive 3D stage wrapper (full 1:1 composition on desktop, scaled proportionally on narrow mobile) */}
-              <div className="relative h-[265px] w-full sm:h-[365px] md:h-[430px] lg:h-[478px]">
-                <div className="origin-top scale-[0.55] sm:scale-[0.76] md:scale-[0.9] lg:scale-100">
-                  {/* Main 3D Cylindrical Stage */}
-                  <div
-                    className="relative h-[348px] w-full select-none"
-                    style={{
-                      perspective: "1350px",
-                      perspectiveOrigin: "50% 52%",
-                    }}
-                  >
-                    {/* Radial halo centered behind active screen */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1/2 left-1/2 h-[300px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-[90px] transition-all duration-700"
-                      style={{
-                        background: `radial-gradient(circle, rgba(${activeCategory.accentRgb}, 0.42) 0%, rgba(7,7,10,0) 72%)`,
-                      }}
-                    />
-
-                    <div
-                      ref={mainTiltRef}
-                      className="relative h-full w-full"
-                      style={{ transformStyle: "preserve-3d" }}
-                    >
-                      <div
-                        ref={mainRotorRef}
-                        className="relative h-full w-full"
-                        style={{ transformStyle: "preserve-3d" }}
-                      >
-                        {SHOWCASE_CATEGORIES.map((category, idx) => (
-                          <CurvedPanel
-                            key={category.id}
-                            category={category}
-                            panelIndex={idx}
-                            isActive={idx === activeIndex}
-                            prefersReduced={prefersReduced}
-                            onSelect={selectCategory}
-                            setGroupRef={(el) => {
-                              panelGroupRefs.current[idx] = el;
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Synchronized Floor Reflection Beneath Carousel */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none relative mt-1 h-[126px] w-full overflow-hidden select-none"
-                  >
-                    {/* Subtle floor light pool */}
-                    <div
-                      className="absolute top-0 left-1/2 h-16 w-[520px] -translate-x-1/2 rounded-full opacity-35 blur-[36px] transition-all duration-700"
-                      style={{
-                        background: `radial-gradient(ellipse, rgba(${activeCategory.accentRgb}, 0.36) 0%, rgba(7,7,10,0) 72%)`,
-                      }}
-                    />
-
-                    <div
-                      className="relative h-[348px] w-full origin-top"
-                      style={{
-                        transform: "scaleY(0.56)",
-                        maskImage:
-                          "linear-gradient(to bottom, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.16) 44%, transparent 94%)",
-                        WebkitMaskImage:
-                          "linear-gradient(to bottom, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.16) 44%, transparent 94%)",
-                        filter: "blur(0.7px)",
-                      }}
-                    >
-                      <div
-                        className="relative h-full w-full"
-                        style={{ transform: "scaleY(-1)" }}
-                      >
-                        <div
-                          className="relative h-full w-full"
-                          style={{
-                            perspective: "1350px",
-                            perspectiveOrigin: "50% 52%",
-                          }}
-                        >
-                          <div
-                            ref={reflTiltRef}
-                            className="relative h-full w-full"
-                            style={{ transformStyle: "preserve-3d" }}
-                          >
-                            <div
-                              ref={reflRotorRef}
-                              className="relative h-full w-full"
-                              style={{ transformStyle: "preserve-3d" }}
-                            >
-                              {SHOWCASE_CATEGORIES.map((category, idx) => (
-                                <CurvedPanel
-                                  key={`${category.id}-refl`}
-                                  category={category}
-                                  panelIndex={idx}
-                                  isActive={idx === activeIndex}
-                                  isReflection
-                                  prefersReduced={prefersReduced}
-                                  onSelect={selectCategory}
-                                  setGroupRef={(el) => {
-                                    reflPanelGroupRefs.current[idx] = el;
-                                  }}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Thin Purple Manual Rotation Control Line + DRAG THE LINE */}
-              <div className="mt-2 flex w-full max-w-[460px] flex-col items-center">
+              <div className="relative h-[320px] w-full sm:h-[400px] lg:h-[445px]">
                 <div
-                  role="slider"
-                  tabIndex={0}
-                  aria-label="Drag horizontally to rotate product categories"
-                  aria-valuemin={1}
-                  aria-valuemax={PANEL_COUNT}
-                  aria-valuenow={activeIndex + 1}
-                  aria-valuetext={activeCategory.name}
-                  onPointerDown={handleDragPointerDown}
-                  onPointerMove={handleDragPointerMove}
-                  onPointerUp={finishDrag}
-                  onPointerCancel={finishDrag}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowRight") {
-                      e.preventDefault();
-                      selectCategory((activeIndex + 1) % PANEL_COUNT);
-                    } else if (e.key === "ArrowLeft") {
-                      e.preventDefault();
-                      selectCategory((activeIndex - 1 + PANEL_COUNT) % PANEL_COUNT);
-                    }
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-1/2 h-[280px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-[90px] transition-all duration-700"
+                  style={{
+                    background: `radial-gradient(circle, rgba(${activeCategory.accentRgb}, 0.42) 0%, rgba(7,7,10,0) 72%)`,
                   }}
-                  className={`group relative flex h-8 w-full touch-none items-center select-none focus-visible:outline-none ${
-                    isDragging ? "cursor-grabbing" : "cursor-grab"
-                  }`}
-                >
-                  {/* Thin purple line */}
-                  <div className="relative h-[1.5px] w-full overflow-hidden rounded-full bg-[#8B5CF6]/40 transition-colors duration-200 group-hover:bg-[#8B5CF6]/65">
-                    <div
-                      ref={dragSheenRef}
-                      className="absolute top-0 h-full w-[22%] rounded-full bg-[#A855F7] shadow-[0_0_12px_rgba(168,85,247,0.85)]"
-                      style={{ left: "0%" }}
-                    />
-                  </div>
-                </div>
+                />
 
-                <div className="flex items-center gap-2 text-zinc-500/75 select-none">
-                  <MoveHorizontal size={12} strokeWidth={1.6} aria-hidden="true" />
-                  <span className="font-mono text-[10px] tracking-[0.2em] uppercase">
-                    DRAG THE LINE
-                  </span>
-                </div>
+                {!stageReady && (
+                  <img
+                    src={activeCategory.imageSrc}
+                    alt={activeCategory.imageAlt}
+                    className="absolute inset-0 m-auto h-full w-full rounded-2xl object-contain p-6"
+                  />
+                )}
+                <Suspense fallback={null}>
+                  <CarouselStage3D
+                    categories={SHOWCASE_CATEGORIES}
+                    currentAngleRadRef={currentAngleRadRef}
+                    currentTiltRef={currentTiltRef}
+                    activeIndex={activeIndex}
+                    prefersReduced={prefersReduced}
+                    onReady={setStageReady}
+                    onPanelClick={selectCategory}
+                    onPointerDragStart={startDrag}
+                    onPointerDragMove={moveDrag}
+                    onPointerDragEnd={endDrag}
+                  />
+                </Suspense>
               </div>
 
-              {/* Six Clickable Monospace Category Indicators */}
+              {/* Interactive Circular Drag Ring Directly Beneath the 6 Carousel Panels */}
               <div
-                role="tablist"
-                aria-label="Product categories"
-                className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 sm:gap-x-6"
+                role="slider"
+                tabIndex={0}
+                aria-label="Drag the circular ring to rotate product categories"
+                aria-valuemin={1}
+                aria-valuemax={PANEL_COUNT}
+                aria-valuenow={activeIndex + 1}
+                aria-valuetext={activeCategory.name}
+                onPointerDown={handleRingPointerDown}
+                onPointerMove={handleRingPointerMove}
+                onPointerUp={handleRingPointerUp}
+                onPointerCancel={handleRingPointerUp}
+                onLostPointerCapture={handleRingPointerUp}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    selectCategory((activeIndex + 1) % PANEL_COUNT);
+                  } else if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    selectCategory((activeIndex - 1 + PANEL_COUNT) % PANEL_COUNT);
+                  }
+                }}
+                className={`relative -mt-4 flex h-[74px] w-[260px] items-center justify-center touch-none select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 sm:w-[320px] ${
+                  isDraggingRing ? "cursor-grabbing" : "cursor-grab"
+                }`}
               >
-                {SHOWCASE_CATEGORIES.map((cat, idx) => {
-                  const isSelected = idx === activeIndex;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => selectCategory(idx)}
-                      className={`relative pb-2 font-mono text-[11px] tracking-[0.14em] uppercase transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
-                        isSelected ? "opacity-100" : "text-white/25 hover:text-white/60"
-                      }`}
-                      style={isSelected ? { color: cat.accentSoft } : undefined}
-                    >
-                      {cat.indicatorLabel}
-                      {isSelected && (
-                        <motion.span
-                          layoutId="category-indicator-line"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="absolute right-0 bottom-0 left-0 h-[1.5px] rounded-full"
-                          style={{
-                            backgroundColor: cat.accent,
-                            boxShadow: `0 0 10px rgba(${cat.accentRgb}, 0.75)`,
-                          }}
+                <svg
+                  ref={ringFaceRef}
+                  viewBox="0 0 280 280"
+                  className="h-[220px] w-[220px] overflow-visible transition-transform duration-150 sm:h-[260px] sm:w-[260px]"
+                  style={{ transform: "rotateX(74deg)" }}
+                  aria-hidden="true"
+                >
+                  {/* Visible orbital ring track */}
+                  <circle
+                    cx="140"
+                    cy="140"
+                    r="112"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.22)"
+                    strokeWidth="2.5"
+                  />
+                  {/* Active category accent arc & rotating orbital node */}
+                  <g ref={ringRotorSvgRef} transform="rotate(0 140 140)">
+                    {SHOWCASE_CATEGORIES.map((cat, idx) => {
+                      const a = (idx * 60 + 90) * (Math.PI / 180);
+                      const cx = 140 + Math.cos(a) * 112;
+                      const cy = 140 + Math.sin(a) * 112;
+                      const isDotActive = idx === activeIndex;
+                      return (
+                        <circle
+                          key={cat.id}
+                          cx={cx}
+                          cy={cy}
+                          r={isDotActive ? 6.5 : 3.5}
+                          fill={isDotActive ? activeCategory.accentSoft : "rgba(255,255,255,0.45)"}
                         />
-                      )}
-                    </button>
-                  );
-                })}
+                      );
+                    })}
+                    <path
+                      d="M 84 237 A 112 112 0 0 0 196 237"
+                      fill="none"
+                      stroke={activeCategory.accentSoft}
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                </svg>
+                <span className="pointer-events-none absolute -bottom-2 font-mono text-[9.5px] tracking-[0.12em] text-zinc-500 uppercase">
+                  Drag ring
+                </span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Minimal Instruction: SCROLL TO EXPLORE */}
-      <div className="relative z-20 mx-auto mt-6 flex w-full max-w-[1440px] justify-center px-6">
-        <button
-          type="button"
-          onClick={handleScrollToExplore}
-          className="group inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] text-zinc-500/80 uppercase transition-colors hover:text-zinc-300 focus-visible:outline-none"
+      {/* Full-Width Bottom Panel: YouTube-Style Progress Line ABOVE Full-Width Category Labels + Baseline Scroll Cue */}
+      <div className="relative z-20 mx-auto mt-6 w-full max-w-[1440px] px-6 sm:px-10 lg:px-14">
+        {/* Non-draggable YouTube-style left-to-right progress track */}
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full overflow-hidden rounded-full bg-white/12"
         >
-          <span>SCROLL TO EXPLORE</span>
-          <ArrowDown
-            size={11}
-            strokeWidth={1.6}
-            aria-hidden="true"
-            className="transition-transform duration-300 group-hover:translate-y-0.5"
+          <div
+            ref={progressBarRef}
+            className="h-full w-full origin-left rounded-full transition-colors duration-300"
+            style={{
+              transform: "scaleX(0)",
+              backgroundColor: activeCategory.accentSoft,
+              boxShadow: `0 0 8px rgba(${activeCategory.accentRgb}, 0.65)`,
+            }}
           />
-        </button>
+        </div>
+
+        {/* Full-width extreme-left aligned Title Case Category Tabs + Bottom-Right Aligned Scroll Cue */}
+        <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-baseline lg:justify-between">
+          <div
+            role="tablist"
+            aria-label="Product categories"
+            className="flex flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5 lg:pr-10"
+          >
+            {SHOWCASE_CATEGORIES.map((cat, idx) => {
+              const isSelected = idx === activeIndex;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => selectCategory(idx)}
+                  className={`inline-flex items-baseline gap-2 text-left font-sans text-[13px] font-medium tracking-[-0.01em] transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                    isSelected ? "opacity-100" : "text-white/40 hover:text-white/75"
+                  }`}
+                  style={isSelected ? { color: activeCategory.accentSoft } : undefined}
+                >
+                  <span className="font-mono text-[11px] opacity-75">{cat.indexLabel}</span>
+                  <span>{cat.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleScrollToExplore}
+            className="group inline-flex shrink-0 items-center gap-2 self-end font-mono text-[10px] tracking-[0.12em] text-zinc-500/85 uppercase transition-colors hover:text-zinc-300 focus-visible:outline-none lg:self-auto"
+          >
+            <span>Scroll to explore</span>
+            <ArrowDown
+              size={11}
+              strokeWidth={1.6}
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-y-0.5"
+            />
+          </button>
+        </div>
       </div>
     </section>
   );

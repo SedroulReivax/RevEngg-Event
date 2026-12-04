@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, Star, X } from "lucide-react";
 import {
   CATALOG_BRANDS,
   CATALOG_CATEGORIES,
+  EDITOR_PICK_IDS,
   EXPLORE_PRODUCTS,
   formatINR,
   type CatalogProduct,
@@ -26,6 +27,7 @@ interface FilterState {
 }
 
 const ITEMS_PER_PAGE = 12;
+const EDITOR_PICKS = new Set<string>(EDITOR_PICK_IDS);
 
 const CATEGORY_SLUG_MAP: Record<string, string> = {
   accessories: "Accessories",
@@ -60,16 +62,24 @@ export function ExplorePage() {
   const paramCategory = searchParams.get("category") ?? searchParams.get("department") ?? "";
   const paramBrand = searchParams.get("brand") ?? "";
   const paramQuery = searchParams.get("q") ?? "";
+  const paramSort = searchParams.get("sort");
+  const initialSort: SortOption =
+    paramSort === "popular" ||
+    paramSort === "price-asc" ||
+    paramSort === "price-desc" ||
+    paramSort === "rating-desc"
+      ? paramSort
+      : "newest";
 
   const mappedInitialCategory =
     CATEGORY_SLUG_MAP[paramCategory.toLowerCase()] ?? "All Categories";
 
-  const hasDeepLinkFilter = Boolean(paramCategory || paramBrand || paramQuery);
+  const hasDeepLinkFilter = Boolean(paramCategory || paramBrand || paramQuery || paramSort);
   const startsAsNewInLanding = paramFilter === "new" && !hasDeepLinkFilter;
 
   const [isInitialLandingView, setIsInitialLandingView] = useState(startsAsNewInLanding);
   const [searchQuery, setSearchQuery] = useState(paramQuery);
-  const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [sortBy, setSortBy] = useState<SortOption>(initialSort);
   const [currentPage, setCurrentPage] = useState(1);
 
   const hasCatalogBrand = EXPLORE_PRODUCTS.some(
@@ -105,10 +115,10 @@ export function ExplorePage() {
       (p) => p.brand.toLowerCase() === paramBrand.toLowerCase(),
     )?.brand;
     const nextBrand = matchedBrand ?? "All Brands";
-    const nextHasDeepLink = Boolean(paramCategory || matchedBrand || paramQuery);
+    const nextHasDeepLink = Boolean(paramCategory || matchedBrand || paramQuery || paramSort);
 
     setSearchQuery(paramQuery);
-    setSortBy("newest");
+    setSortBy(initialSort);
     setCurrentPage(1);
     setPriceError(null);
 
@@ -128,7 +138,7 @@ export function ExplorePage() {
       setDraftFilters(nextFilters);
       setAppliedFilters(nextFilters);
     }
-  }, [paramFilter, paramCategory, paramBrand, paramQuery]);
+  }, [paramFilter, paramCategory, paramBrand, paramQuery, paramSort, initialSort]);
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
@@ -210,6 +220,8 @@ export function ExplorePage() {
       : null;
 
     const matching = baseDataset.filter((product) => {
+      if (paramFilter === "editors-picks" && !EDITOR_PICKS.has(product.id)) return false;
+
       if (q) {
         const hay = `${product.name} ${product.brand} ${product.searchAlias ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -279,7 +291,7 @@ export function ExplorePage() {
     }
 
     return sorted;
-  }, [isInitialLandingView, searchQuery, appliedFilters, sortBy]);
+  }, [isInitialLandingView, searchQuery, appliedFilters, sortBy, paramFilter]);
 
   const totalMatching = filteredAndSortedProducts.length;
   const totalPages = Math.max(1, Math.ceil(totalMatching / ITEMS_PER_PAGE));

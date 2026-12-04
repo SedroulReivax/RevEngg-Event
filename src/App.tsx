@@ -1,13 +1,20 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { StoreProvider } from "./context/StoreContext";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { GlobalOverlays } from "./components/Overlays";
 import { HomePage } from "./pages/HomePage";
-import { ExplorePage } from "./pages/ExplorePage";
-import { PcBuilderPage } from "./pages/PcBuilderPage";
-import { OffersPage } from "./pages/OffersPage";
+
+const ExplorePage = lazy(() =>
+  import("./pages/ExplorePage").then(({ ExplorePage }) => ({ default: ExplorePage })),
+);
+const OffersPage = lazy(() =>
+  import("./pages/OffersPage").then(({ OffersPage }) => ({ default: OffersPage })),
+);
+const PcBuilderPage = lazy(() =>
+  import("./pages/PcBuilderPage").then(({ PcBuilderPage }) => ({ default: PcBuilderPage })),
+);
 
 function ScrollToTopOnRoute() {
   const { pathname, hash } = useLocation();
@@ -30,13 +37,15 @@ export function App() {
       <StoreProvider>
         <ScrollToTopOnRoute />
         <Navbar />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/explore" element={<ExplorePage />} />
-          <Route path="/pc-builder" element={<PcBuilderPage />} />
-          <Route path="/offers" element={<OffersPage />} />
-          <Route path="*" element={<HomePage />} />
-        </Routes>
+        <Suspense fallback={<main role="status" className="min-h-screen px-6 pt-24">Loading…</main>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/pc-builder" element={<PcBuilderPage />} />
+            <Route path="/offers" element={<OffersPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
         <Footer />
         <GlobalOverlays />
       </StoreProvider>
